@@ -1,4 +1,4 @@
-<!DOCTYPE html><html lang="uz"><head><meta charset="utf-8">
+<!DOCTYPE html><html lang="uz" data-cd-boot-total="35"><head><meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
 <title>CITY DRIVE — Riverside City</title>
 <style>
@@ -69,8 +69,98 @@ body.play.combat-armed:not(.mapbig):not(.car) #combatCross{display:block}
 @media(max-width:560px){body.play.combat-ready:not(.mapbig):not(.car) #combatSelect{top:110px;padding:8px 11px;min-width:120px;font-size:12px}body.play.combat-armed:not(.mapbig):not(.car) #combatReload:not([hidden]){top:150px;font-size:11px}}
 </style>
 <link rel="stylesheet" href="city/city-mobile.css?v=10.6.1"><link rel="stylesheet" href="city/city-menu.css?v=10.4.6"><link rel="stylesheet" href="city/city-economy.css?v=10.6.1"><style>#weatherFlash{position:fixed;inset:0;background:#eaf5ff;opacity:0;pointer-events:none;z-index:2}#weatherToggle{display:none}body.play #weatherToggle{display:block}body.play:not(.m) #weatherToggle{position:fixed;right:16px;top:213px;z-index:4;width:44px;height:38px;background:#102031df;border:1px solid #ffffff65;border-radius:8px;color:white;font-size:19px;cursor:pointer}body.mapbig #weatherToggle{display:none!important}</style>
+
+<style id="cd-loading-style">
+/* A shared, lightweight start and city-loading design. Reuse the local menu artwork. */
+#bootPane,#loadPane{
+  position:fixed;inset:0;z-index:95;display:flex;align-items:flex-end;justify-content:flex-start;
+  padding:max(24px,env(safe-area-inset-top)) max(28px,6vw,env(safe-area-inset-right)) max(28px,7vh,env(safe-area-inset-bottom)) max(28px,6vw,env(safe-area-inset-left));
+  text-align:left;isolation:isolate;overflow:hidden;background:#0b1320 url('city/menu-hero.webp') center center/cover no-repeat;
+  color:#f7fafc;opacity:1;transition:opacity .22s ease-out;touch-action:none;
+}
+#bootPane::before,#loadPane::before{
+  content:"";position:absolute;inset:0;z-index:-1;pointer-events:none;
+  background:linear-gradient(90deg,rgba(5,11,19,.94) 0%,rgba(5,11,19,.70) 28%,rgba(5,11,19,.12) 73%),linear-gradient(0deg,rgba(5,10,18,.98) 0%,rgba(5,10,18,.45) 33%,transparent 65%);
+}
+#bootPane[hidden],#loadPane[hidden]{display:none}
+#loadPane[hidden][data-completing]{display:flex}
+#bootPane[data-fading],#loadPane[data-fading]{opacity:0;pointer-events:none}
+#bootPane .cd-load-card,#loadPane>.cd-load-card{width:min(500px,91vw);border:0;border-radius:0;background:transparent;padding:0;display:grid;gap:16px;box-shadow:none;text-align:left}
+.cd-load-brand{font:950 italic clamp(37px,6.2vw,88px)/.86 system-ui,sans-serif;letter-spacing:-.065em;text-shadow:0 3px 24px #0008;white-space:nowrap}
+.cd-load-brand b{color:#ffd040}
+.cd-load-location{font:750 clamp(10px,1.35vw,16px)/1.1 system-ui,sans-serif;letter-spacing:.25em;color:#dbdfe4}
+.cd-load-status{display:flex;justify-content:space-between;align-items:center;gap:14px;margin-top:clamp(10px,3vh,25px)}
+.cd-load-status span:first-child{color:#e2e8f0;font:650 clamp(12px,1.5vw,17px)/1.25 system-ui,sans-serif}
+.cd-load-percent{color:#ffd040;font:850 clamp(20px,3.1vw,34px)/1 system-ui,sans-serif;font-variant-numeric:tabular-nums;white-space:nowrap}
+#bootPane progress,#loadPane progress{
+  appearance:none;-webkit-appearance:none;display:block;width:100%;height:7px;border:0;border-radius:3px;
+  background:#ffffff2e;accent-color:#ffd040;overflow:hidden;
+}
+#bootPane progress::-webkit-progress-bar,#loadPane progress::-webkit-progress-bar{background:#ffffff26;border-radius:3px}
+#bootPane progress::-webkit-progress-value,#loadPane progress::-webkit-progress-value{background:linear-gradient(90deg,#d4a522,#ffe36a);border-radius:3px;transition:width .28s ease-out}
+#bootPane progress::-moz-progress-bar,#loadPane progress::-moz-progress-bar{background:#ffd040;border-radius:3px}
+#bootPane p,#loadPane p{font:500 clamp(11px,1.35vw,14px)/1.4 system-ui,sans-serif;min-height:1.4em;margin:0;color:#bac5d2}
+#loadTitle{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap}
+@media(max-height:480px) and (orientation:landscape){
+ #bootPane,#loadPane{padding:max(12px,env(safe-area-inset-top)) max(24px,5vw,env(safe-area-inset-right)) max(18px,5vh,env(safe-area-inset-bottom)) max(24px,5vw,env(safe-area-inset-left));background-position:center 52%}
+ #bootPane .cd-load-card,#loadPane>.cd-load-card{width:min(390px,53vw);gap:9px}
+ .cd-load-brand{font-size:clamp(34px,8vw,61px)}
+ .cd-load-location{font-size:10px}.cd-load-status{margin-top:9px}
+}
+@media(orientation:portrait){
+ #bootPane,#loadPane{background-position:65% center;padding-inline:24px}
+ #bootPane::before,#loadPane::before{background:linear-gradient(0deg,#060d16 2%,#060d16e0 25%,#060d1655 68%,#060d1622)}
+ .cd-load-brand{font-size:clamp(36px,10vw,72px)}
+}
+@media(prefers-reduced-motion:reduce){
+ #bootPane,#loadPane{transition:none}
+ #bootPane progress::-webkit-progress-value,#loadPane progress::-webkit-progress-value{transition:none}
+}
+</style>
+
 </head><body>
-<main id="menu">
+<section id="bootPane" aria-label="O‘yin yuklanmoqda">
+ <div class="cd-load-card">
+  <div class="cd-load-brand"><b>CITY</b> DRIVE</div><div class="cd-load-location">RIVERSIDE CITY</div>
+  <div class="cd-load-status"><span>O‘yin yuklanmoqda</span><span class="cd-load-percent" id="bootPercent">0%</span></div>
+  <progress id="bootProgress" value="0" max="100" aria-label="O‘yin yuklanishi"></progress>
+  <p id="bootText" role="status">O‘yin fayllari tayyorlanmoqda...</p>
+ </div>
+</section>
+<script>
+(() => {
+ const pane=document.getElementById('bootPane'), bar=document.getElementById('bootProgress');
+ const percent=document.getElementById('bootPercent'), text=document.getElementById('bootText');
+ const begin=performance.now(), loaded=new Set();
+ let finished=false, left=false;
+ const update=(value,message)=>{
+   const v=Math.max(bar.value,Math.max(0,Math.min(100,Math.floor(value))));
+   bar.value=v;percent.textContent=v+'%';if(message)text.textContent=message;
+ };
+ function onScript(event){
+   const node=event.target;
+   if(finished||node.tagName!=='SCRIPT'||!node.hasAttribute('data-cd-boot')||loaded.has(node))return;
+   loaded.add(node);
+   const total=Number(document.documentElement.dataset.cdBootTotal)||1;
+   const fraction=loaded.size/total;
+   update(Math.min(95,Math.round(95*fraction)),fraction<.5?'3D dvigatel yuklanmoqda...':'O‘yin modullari tayyorlanmoqda...');
+ }
+ document.addEventListener('load',onScript,true);
+ document.addEventListener('error',onScript,true);
+ window.cityFinishBoot=(ok)=>{
+   if(finished)return;finished=true;
+   document.removeEventListener('load',onScript,true);document.removeEventListener('error',onScript,true);
+   if(ok)update(100,'Bosh menyu tayyor');else text.textContent='O‘yin to‘liq yuklanmadi.';
+   const hide=()=>{
+     if(left)return;left=true;pane.setAttribute('data-fading','');
+     setTimeout(()=>{pane.hidden=true;document.getElementById('menu')?.removeAttribute('inert');},240);
+   };
+   setTimeout(hide,Math.max(0,900-(performance.now()-begin)));
+ };
+})();
+</script>
+
+<main id="menu" inert>
   <div class="menu-brand">
     <div class="logo"><b>CITY</b><span>DRIVE</span></div>
     <div class="menu-location">RIVERSIDE CITY</div>
@@ -178,7 +268,46 @@ body.play.combat-armed:not(.mapbig):not(.car) #combatCross{display:block}
 </div>
 <div id="weatherFlash" aria-hidden="true"></div><div id="rightHud"><canvas id="mm" width="100" height="100"></canvas><div id="fps"></div><div id="mapTools"><button id="mapToggle" type="button" title="Xaritani kengaytirish">M · XARITA</button><button id="autoDay" type="button" hidden>T · AUTO: OFF</button><button class="mb both" id="bN" type="button" aria-label="Tunni yoqish" title="Kun va tun">🌙</button><button id="weatherToggle" type="button" title="Ob-havo (V)" aria-label="Ob-havoni almashtirish">☀</button></div></div>
 <button id="driftToggle" type="button" aria-pressed="true" aria-label="Driftni yoqish yoki o‘chirish">DRIFT: ON</button>
-<div id="street"></div><div id="credits">© OpenStreetMap contributors · ODbL</div><div id="loadPane" hidden><div><strong id="loadTitle">Xarita tayyorlanmoqda</strong><p id="loadText">3D obyektlar yuklanmoqda...</p><progress id="loadProgress" max="100" value="0"></progress></div></div><div id="hint"></div>
+<div id="street"></div><div id="credits">© OpenStreetMap contributors · ODbL</div><div id="loadPane" hidden aria-label="Shahar yuklanmoqda">
+ <div class="cd-load-card">
+  <div class="cd-load-brand"><b>CITY</b> DRIVE</div><div class="cd-load-location">RIVERSIDE CITY</div>
+  <strong id="loadTitle">Xarita tayyorlanmoqda</strong>
+  <div class="cd-load-status"><span>Shahar yuklanmoqda</span><span class="cd-load-percent" id="loadPercent">0%</span></div>
+  <progress id="loadProgress" max="100" value="0" aria-label="Shahar yuklanishi"></progress>
+  <p id="loadText" role="status">3D obyektlar yuklanmoqda...</p>
+ </div>
+</div>
+<script>
+(() => {
+ const pane=document.getElementById('loadPane'),bar=document.getElementById('loadProgress');
+ const percent=document.getElementById('loadPercent'),text=document.getElementById('loadText');
+ let wasLoading=false, high=0, finishTimer=0;
+ const sync=()=>{
+   if(!pane.hidden){
+     if(!wasLoading){high=0;clearTimeout(finishTimer);pane.removeAttribute('data-fading');pane.removeAttribute('data-completing');}
+     wasLoading=true;high=Math.max(high,Math.round(bar.value));
+     if(bar.value<high)bar.value=high;
+     percent.textContent=high+'%';
+     return;
+   }
+   if(!wasLoading)return;
+   wasLoading=false;
+   const successful=document.body.classList.contains('play') &&
+     !/Xarita ochilmadi/.test(document.getElementById('assetStatus')?.textContent||'') && high>=93;
+   if(!successful)return;
+   bar.value=100;percent.textContent='100%';text.textContent='Shahar tayyor';
+   // Keep the cover until the first visible game frame has had time to render.
+   pane.setAttribute('data-completing','');
+   requestAnimationFrame(()=>requestAnimationFrame(()=>{
+     if(!pane.hidden)return;
+     pane.setAttribute('data-fading','');
+     finishTimer=setTimeout(()=>{pane.removeAttribute('data-completing');pane.removeAttribute('data-fading');},240);
+   }));
+ };
+ new MutationObserver(sync).observe(pane,{attributes:true,attributeFilter:['hidden']});
+ new MutationObserver(sync).observe(bar,{attributes:true,attributeFilter:['value']});
+})();
+</script><div id="hint"></div>
 <button id="combatSelect" type="button" title="Q yoki 0–4 — almashtirish" aria-label="Qurolni almashtirish">Qo‘llar</button><button id="combatReload" type="button" title="R — zaryadlash" hidden>ZARYADLASH</button><div id="combatCross" aria-hidden="true"></div><div id="combatHit" hidden aria-live="polite"></div>
 <div id="mobileSpeedometer" aria-label="Spidometr">
   <div class="gauge-face">
@@ -293,48 +422,52 @@ THE SOFTWARE.
 
 </script>
 
-<script src="engine-1.js"></script>
-<script src="engine-2.js"></script>
-<script src="engine-3.js"></script>
-<script src="city/city-tint.js?v=8.0"></script>
-<script src="city/city-mustang-seals.js?v=8.0"></script>
-<script src="city/city-driver.js?v=8.0"></script>
-<script src="city/city-settings.js?v=10.5.5"></script>
-<script src="city/city-economy.js?v=10.6.0"></script>
-<script src="city/city-taxi.js?v=10.4.7"></script>
-<script src="city/city-quality.js?v=10.6.0"></script>
-<script src="city/city-home.js?v=10.5.4"></script>
-<script src="city/city-collision.js?v=10.6.0"></script>
-<script src="city/city-combat.js?v=10.6.0"></script>
-<script src="city/city-damage.js?v=10.5"></script>
-<script src="city/city-transmission.js?v=10.4.4"></script>
-<script src="city/city-speedometer.js?v=9.2"></script>
-<script src="city/city-vehicle-jump.js?v=10.1"></script>
-<script src="city/city-drift.js?v=10.5.5"></script>
-<script src="city/city-animations.js?v=10.6.0"></script>
-<script src="city/city-effects.js?v=10.5.1"></script>
-<script src="engine-4.js?v=10.6.0"></script>
-<script src="city/city-lighting.js?v=10.1"></script>
-<script src="city/city-trees.js?v=10.1"></script>
-<script src="city/city-lamps.js"></script>
-<script src="city/city-signals.js?v=7.6"></script>
-<script src="city/city-generator.js?v=10.6.0"></script>
-<script src="city/city-integration.js?v=10.5"></script>
-<script src="city/city-traffic.js?v=10.6.0"></script>
-<script src="city/city-pedestrians.js?v=10.6.0"></script>
-<script src="city/city-popup-lights.js?v=8.4"></script>
-<script src="city/city-garage.js?v=10.2.5"></script>
-<script src="city/city-police.js?v=9.8"></script>
-<script src="engine-5.js?v=10.6.1"></script>
-<script src="city/city-mobile.js?v=10.2"></script>
-<script src="city/city-menu.js?v=10.5.5"></script>
+<script defer data-cd-boot src="engine-1.js"></script>
+<script defer data-cd-boot src="engine-2.js"></script>
+<script defer data-cd-boot src="engine-3.js"></script>
+<script defer data-cd-boot src="city/city-tint.js?v=8.0"></script>
+<script defer data-cd-boot src="city/city-mustang-seals.js?v=8.0"></script>
+<script defer data-cd-boot src="city/city-driver.js?v=8.0"></script>
+<script defer data-cd-boot src="city/city-settings.js?v=10.5.5"></script>
+<script defer data-cd-boot src="city/city-economy.js?v=10.6.0"></script>
+<script defer data-cd-boot src="city/city-taxi.js?v=10.4.7"></script>
+<script defer data-cd-boot src="city/city-quality.js?v=10.6.0"></script>
+<script defer data-cd-boot src="city/city-home.js?v=10.5.4"></script>
+<script defer data-cd-boot src="city/city-collision.js?v=10.6.0"></script>
+<script defer data-cd-boot src="city/city-combat.js?v=10.6.0"></script>
+<script defer data-cd-boot src="city/city-damage.js?v=10.5"></script>
+<script defer data-cd-boot src="city/city-transmission.js?v=10.4.4"></script>
+<script defer data-cd-boot src="city/city-speedometer.js?v=9.2"></script>
+<script defer data-cd-boot src="city/city-vehicle-jump.js?v=10.1"></script>
+<script defer data-cd-boot src="city/city-drift.js?v=10.5.5"></script>
+<script defer data-cd-boot src="city/city-animations.js?v=10.6.0"></script>
+<script defer data-cd-boot src="city/city-effects.js?v=10.5.1"></script>
+<script defer data-cd-boot src="engine-4.js?v=10.6.0"></script>
+<script defer data-cd-boot src="city/city-lighting.js?v=10.1"></script>
+<script defer data-cd-boot src="city/city-trees.js?v=10.1"></script>
+<script defer data-cd-boot src="city/city-lamps.js"></script>
+<script defer data-cd-boot src="city/city-signals.js?v=7.6"></script>
+<script defer data-cd-boot src="city/city-generator.js?v=10.6.0"></script>
+<script defer data-cd-boot src="city/city-integration.js?v=10.5"></script>
+<script defer data-cd-boot src="city/city-traffic.js?v=10.6.0"></script>
+<script defer data-cd-boot src="city/city-pedestrians.js?v=10.6.0"></script>
+<script defer data-cd-boot src="city/city-popup-lights.js?v=8.4"></script>
+<script defer data-cd-boot src="city/city-garage.js?v=10.2.5"></script>
+<script defer data-cd-boot src="city/city-police.js?v=9.8"></script>
+<script defer data-cd-boot src="engine-5.js?v=10.6.1"></script>
+<script defer data-cd-boot src="city/city-mobile.js?v=10.2"></script>
+<script defer data-cd-boot src="city/city-menu.js?v=10.5.5"></script>
 <script>
-  // Wait for the Riverside adapter, so the single play button never launches the old map.
-  if (!window.webglUnavailable && typeof window.gulistonQA==='function') {
-    document.getElementById('go').disabled=false;
-  } else if (!window.webglUnavailable) {
-    const error=document.getElementById('menuError');
-    error.textContent='O‘yin yuklanmadi. Internetni tekshirib, sahifani yangilang.';
-    error.hidden=false;
-  }
+  // Deferred scripts execute in their original order before DOMContentLoaded.
+  document.addEventListener('DOMContentLoaded',()=>{
+    const ok=!window.webglUnavailable && typeof window.gulistonQA==='function';
+    if(ok){
+      document.getElementById('go').disabled=false;
+    } else if(!window.webglUnavailable){
+      const error=document.getElementById('menuError');
+      error.textContent='O‘yin yuklanmadi. Internetni tekshirib, sahifani yangilang.';
+      error.hidden=false;
+    }
+    window.cityFinishBoot?.(ok);
+  },{once:true});
 </script></body></html>
