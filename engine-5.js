@@ -227,7 +227,7 @@
  }
  function homeRepair(car){
   const ctx=CityHomeZones.status(generated?.home?.zones,homeServiceState());
-  if(!ctx?.enabled||ctx.zone.id!=='repair'||ctx.car!==car)return {ok:false,message:'Mashinani ta’mirlash zonasida to‘xtating'};
+  if(!ctx?.enabled||ctx.zone.id!=='repair'||ctx.car!==car)return {ok:false,message:'Mashinani garajda to‘xtating va ta’mirlash zonasiga boring'};
   const cost=CityHomeZones.repairCost(CityDamage.health(car));
   if(!cost)return {ok:false,message:'Mashina allaqachon soz holatda'};
   if(window.CityEconomy.snapshot().balance<cost)return {ok:false,message:'Mablag‘ yetarli emas'};
@@ -238,17 +238,17 @@
  function homeSelect(name){
   const eco=window.CityEconomy,ctx=CityHomeZones.status(generated?.home?.zones,homeServiceState());
   if(!ctx?.enabled||ctx.zone.id!=='exchange')return {ok:false,message:'Avtosalon zonasiga qayting'};
-  const zone=ctx.zone,target=cars.find(c=>!c.fromTraffic&&c.m.n===name&&eco.price(name)!==null);
+  const zone=ctx.zone,spot=zone.spawn||zone,target=cars.find(c=>!c.fromTraffic&&c.m.n===name&&eco.price(name)!==null);
   if(!target)return {ok:false,message:'Avtomobil modeli yuklanmagan'};
   const have=eco.owns(name),price=eco.price(name);
   if(!have&&eco.snapshot().balance<price)return {ok:false,message:'Mablag‘ yetarli emas'};
   const old=ctx.car||cars.find(c=>!c.fromTraffic&&c.m.n===startingCarName&&eco.owns(c.m.n)&&c.g.visible);
-  const heading=Math.PI,shape=CityPhysics.carShape(target,THREE);
-  const poly=CityPhysics.transform(shape,zone.x,zone.z,heading);
-  const others=nearbyVehiclePolygons(zone.x,zone.z,8,target).filter(p=>p.vehicle!==old);
+  const heading=spot.heading??Math.PI,shape=CityPhysics.carShape(target,THREE);
+  const poly=CityPhysics.transform(shape,spot.x,spot.z,heading);
+  const others=nearbyVehiclePolygons(spot.x,spot.z,8,target).filter(p=>p.vehicle!==old);
   if(worldCarBlocked(poly)||others.some(p=>CityPhysics.overlapping(poly,p))||
-    nearbyPedestrianPolygons(zone.x,zone.z,5).some(p=>CityPhysics.overlapping(poly,p)))
-   return {ok:false,message:'Garaj joyi band. Avval zonani bo‘shating'};
+    nearbyPedestrianPolygons(spot.x,spot.z,5).some(p=>CityPhysics.overlapping(poly,p)))
+   return {ok:false,message:'Garajdagi mashina turadigan joy band'};
   let foot=null;
   if(mode==='walk'){
    const r=walkVehicleRadius();
@@ -259,7 +259,7 @@
    };
    if(!free(P)){
     const gap=target.m.W/2+r+.75;
-    foot=[{x:zone.x-gap,z:zone.z},{x:zone.x+gap,z:zone.z},{x:zone.x-gap,z:zone.z-2},{x:zone.x+gap,z:zone.z-2},{x:zone.x,z:zone.z-zone.length/2-.5}].find(free);
+    foot=[{x:spot.x-gap,z:spot.z},{x:spot.x+gap,z:spot.z},{x:spot.x-gap,z:spot.z-2},{x:spot.x+gap,z:spot.z-2},{x:spot.x,z:spot.z-target.m.L/2-r-.5}].find(free);
     if(!foot)return {ok:false,message:'Mashina yonida xavfsiz joy yo‘q'};
    }
   }
@@ -269,7 +269,7 @@
   if(wasDriving)CityDriver.detach();
   if(old&&old!==target){old.speed=0;old.gas=0;delete old.bridgeFlight;window.CityDrift?.reset(old);old.g.visible=false;}
   target.speed=0;target.gas=0;target.st=0;delete target.bridgeFlight;window.CityDrift?.reset(target);
-  target.h=heading;target.g.rotation.set(0,heading,0);target.g.position.set(zone.x,gh(zone.x,zone.z),zone.z);target.g.visible=true;
+  target.h=heading;target.g.rotation.set(0,heading,0);target.g.position.set(spot.x,gh(spot.x,spot.z),spot.z);target.g.visible=true;
   CityPhysics.fitCarGround(target,THREE,gh);window.CityTransmission?.reset(target);
   startingCarName=name;const select=$('driverCar');if(select){select.value=name;select.dispatchEvent(new Event('change'));}
   if(wasDriving){cur=target;P.copy(target.g.position);yaw=target.h;pit=.30;cameraMode='';me.visible=false;CityDriver.attach(THREE,target);window.CityTransmission?.renderSelector(target);window.CitySpeedometer?.update(0,CityDamage.health(target),window.CityTransmission?.label(target)||'D1');}
