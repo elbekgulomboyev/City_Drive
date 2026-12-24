@@ -152,5 +152,13 @@ function disposeVisual(c){
  if(!c?.g)return;clearMarks(c.g);
  c.g.traverse(o=>{const info=registry.get(o);if(info?.owned){info.owned.dispose();o.geometry=info.original;}registry.delete(o);});
 }
-root.CityDamage={health,performanceFactor,contact,strike,refreshVisual,disposeVisual};
+function repair(c){
+ if(!c?.g||health(c)>=100)return false;
+ const d=damageState(c);disposeVisual(c);
+ d.health=100;d.dents=[];d.revision++;
+ c.g.userData.damageRevision=d.revision;
+ root.CityPhysics?.invalidateCar?.(c);
+ return true;
+}
+root.CityDamage={health,performanceFactor,contact,strike,refreshVisual,disposeVisual,repair};
 })(typeof window!=='undefined'?window:globalThis);

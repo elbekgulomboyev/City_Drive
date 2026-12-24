@@ -220,6 +220,66 @@
   const cp=generated?.home?.cameraProfile(P,false,5.8,pit,1.6)||{dist:5.8,elev:pit,hg:1.6};
   cam.position.set(P.x-Math.sin(yaw)*Math.cos(cp.elev)*cp.dist,P.y+cp.hg+Math.sin(cp.elev)*cp.dist,P.z-Math.cos(yaw)*Math.cos(cp.elev)*cp.dist);generated?.home?.limitCamera(P,cam.position);cam.lookAt(P.x,P.y+cp.hg,P.z)
  }
+ let homeServices=null;
+ function homeServiceState(){
+  return {player:P,driving:mode==='car',vehicle:cur,cars,selected:startingCarName,taxiActive:!!taxi?.job,
+   blocked:!running||loading||window.cityLoading||window.cityDefeated||boarding||taxiMotion||big||window.cityBoardingBusy||window.cityTaxiBoarding};
+ }
+ function homeRepair(car){
+  const ctx=CityHomeZones.status(generated?.home?.zones,homeServiceState());
+  if(!ctx?.enabled||ctx.zone.id!=='repair'||ctx.car!==car)return {ok:false,message:'Mashinani ta’mirlash zonasida to‘xtating'};
+  const cost=CityHomeZones.repairCost(CityDamage.health(car));
+  if(!cost)return {ok:false,message:'Mashina allaqachon soz holatda'};
+  if(window.CityEconomy.snapshot().balance<cost)return {ok:false,message:'Mablag‘ yetarli emas'};
+  if(!window.CityEconomy.payRepair(cost,()=>CityDamage.repair(car)))return {ok:false,message:'Ta’mirlash bajarilmadi'};
+  if(cur===car)window.CitySpeedometer?.update(car.speed,100,window.CityTransmission?.label(car)||'D1');
+  return {ok:true,message:'Mashina to‘liq ta’mirlandi · '+window.CityEconomy.money(cost)+' to‘landi'};
+ }
+ function homeSelect(name){
+  const eco=window.CityEconomy,ctx=CityHomeZones.status(generated?.home?.zones,homeServiceState());
+  if(!ctx?.enabled||ctx.zone.id!=='exchange')return {ok:false,message:'Avtosalon zonasiga qayting'};
+  const zone=ctx.zone,target=cars.find(c=>!c.fromTraffic&&c.m.n===name&&eco.price(name)!==null);
+  if(!target)return {ok:false,message:'Avtomobil modeli yuklanmagan'};
+  const have=eco.owns(name),price=eco.price(name);
+  if(!have&&eco.snapshot().balance<price)return {ok:false,message:'Mablag‘ yetarli emas'};
+  const old=ctx.car||cars.find(c=>!c.fromTraffic&&c.m.n===startingCarName&&eco.owns(c.m.n)&&c.g.visible);
+  const heading=Math.PI,shape=CityPhysics.carShape(target,THREE);
+  const poly=CityPhysics.transform(shape,zone.x,zone.z,heading);
+  const others=nearbyVehiclePolygons(zone.x,zone.z,8,target).filter(p=>p.vehicle!==old);
+  if(worldCarBlocked(poly)||others.some(p=>CityPhysics.overlapping(poly,p))||
+    nearbyPedestrianPolygons(zone.x,zone.z,5).some(p=>CityPhysics.overlapping(poly,p)))
+   return {ok:false,message:'Garaj joyi band. Avval zonani bo‘shating'};
+  let foot=null;
+  if(mode==='walk'){
+   const r=walkVehicleRadius();
+   const free=q=>{
+    const probe={x:q.x,z:q.z};if(collideCity(probe,r))return false;
+    const solids=nearbyVehiclePolygons(q.x,q.z,2,target).filter(p=>p.vehicle!==old).concat(nearbyPedestrianPolygons(q.x,q.z,2),[poly]);
+    return !solids.some(p=>CityPhysics.walkerContact(q,pa,r,p));
+   };
+   if(!free(P)){
+    const gap=target.m.W/2+r+.75;
+    foot=[{x:zone.x-gap,z:zone.z},{x:zone.x+gap,z:zone.z},{x:zone.x-gap,z:zone.z-2},{x:zone.x+gap,z:zone.z-2},{x:zone.x,z:zone.z-zone.length/2-.5}].find(free);
+    if(!foot)return {ok:false,message:'Mashina yonida xavfsiz joy yo‘q'};
+   }
+  }
+  // Validate the parking spot before charging or hiding any owned vehicle.
+  if(!have&&!eco.buy(name))return {ok:false,message:'Avtomobil sotib olinmadi'};
+  const wasDriving=mode==='car';resetPlayerInput();
+  if(wasDriving)CityDriver.detach();
+  if(old&&old!==target){old.speed=0;old.gas=0;delete old.bridgeFlight;window.CityDrift?.reset(old);old.g.visible=false;}
+  target.speed=0;target.gas=0;target.st=0;delete target.bridgeFlight;window.CityDrift?.reset(target);
+  target.h=heading;target.g.rotation.set(0,heading,0);target.g.position.set(zone.x,gh(zone.x,zone.z),zone.z);target.g.visible=true;
+  CityPhysics.fitCarGround(target,THREE,gh);window.CityTransmission?.reset(target);
+  startingCarName=name;const select=$('driverCar');if(select){select.value=name;select.dispatchEvent(new Event('change'));}
+  if(wasDriving){cur=target;P.copy(target.g.position);yaw=target.h;pit=.30;cameraMode='';me.visible=false;CityDriver.attach(THREE,target);window.CityTransmission?.renderSelector(target);window.CitySpeedometer?.update(0,CityDamage.health(target),window.CityTransmission?.label(target)||'D1');}
+  else if(foot){P.set(foot.x,gh(foot.x,foot.z),foot.z);me.position.copy(P);lastClearWalk=null;settleWalker();cameraMode='';}
+  eco.save();return {ok:true,message:have?'Avtomobil almashtirildi: '+name:'Avtomobil sotib olindi: '+name};
+ }
+ function initHomeServices(){
+  if(procedural&&generated?.home?.zones&&window.CityHomeZones&&!homeServices)
+   homeServices=CityHomeZones.bind({zones:generated.home.zones,state:homeServiceState,repair:homeRepair,select:homeSelect});
+ }
  function trafficObstacles(){
   const list=cars.filter(c=>c.g.visible&&(window.CityVehicleJump?.range(c)?.bottom??-Infinity)<gh(c.g.position.x,c.g.position.z)+3.25).map(c=>{
    const shape=CityPhysics.carShape(c,THREE),b=CityPhysics.aabb(shape),position=c.g.position,[p]=CityPhysics.transform([[(b.x0+b.x1)/2,(b.z0+b.z1)/2]],position.x,position.z,c.h);
@@ -654,7 +714,7 @@
  // Ignore the initial synthetic event after pointer lock is established.
  const oldLook=look;look=function(dx,dy){if(Math.abs(dx)>120||Math.abs(dy)>120)return;oldLook(dx,dy);}
 
- update=function(dt){if(window.cityDefeated)return;if(procedural&&generated?.home)generated.home.tick(dt,{player:P,walking:mode==='walk',vehicle:mode==='car'?cur:null,cars});if(boarding){boardingTick(dt);return;}if(taxiMotion){if(cur)cur.speed=0;return;}const before=photo&&started?P.clone():null;originalUpdate(dt);if(MAPM!==2)return;
+ update=function(dt){homeServices?.tick();if(window.cityDefeated)return;if(procedural&&generated?.home)generated.home.tick(dt,{player:P,walking:mode==='walk',vehicle:mode==='car'?cur:null,cars});if(boarding){boardingTick(dt);return;}if(taxiMotion){if(cur)cur.speed=0;return;}const before=photo&&started?P.clone():null;originalUpdate(dt);if(MAPM!==2)return;
   if(photo&&before){const moving=mode==='car'?cur.g.position:P;if(photoBlocked(moving.x,moving.z)&&!photoBlocked(before.x,before.z)){
     moving.x=before.x;moving.z=before.z;moving.y=gh(moving.x,moving.z);if(mode==='car'){cur.speed*=.26;P.copy(moving)}else me.position.copy(P);
   }}
@@ -705,7 +765,7 @@
   try{
    await prepare();await combatAssets;display(mapTitle+(procedural?' 10.1':' 6.0 LITE'),'Shahar va boshqaruv tayyorlanmoqda...',93);await sleep();
    hideOldCity();city=new THREE.Group();scene.add(city);if(procedural){window.cityBridgeLayout=generated.layout;window.citySkidMarks=CityDrift.createMarks(THREE);city.add(window.citySkidMarks.mesh);city.add(generated.group);generated.setNight(night);$('dayState').hidden=false;$('autoDay').hidden=false;}else{const ground=new THREE.Mesh(new THREE.PlaneGeometry(25000,25000),photo?new THREE.MeshBasicMaterial({color:0x526776}):mats.ground);ground.rotation.x=-Math.PI/2;ground.position.y=photo?-4.8:-.02;if(ground.material.map)ground.material.map.repeat.set(2500,2500);ground.receiveShadow=true;city.add(ground);}
-   oldStart();MAPM=2;const initialTime=window.CitySettings?.get('time')||'day';autoDay=procedural&&initialTime==='auto';setNight(initialTime==='night');$('autoDay').textContent=(M?'':'T · ')+(autoDay?'AUTO: ON':'AUTO: OFF');if(photo)R.shadowMap.enabled=false;window.cityBounds=data.bounds;LX=Math.max(Math.abs(data.bounds[0]),Math.abs(data.bounds[2]));LZ=Math.max(Math.abs(data.bounds[1]),Math.abs(data.bounds[3]));document.body.classList.add('realmap');document.body.classList.toggle('procedural-map',procedural);placeCars();respawnPoint={x:P.x,z:P.z,heading:pa};for(const c of cars)if(c.g.visible)CityPhysics.fitCarGround(c,THREE,gh);updateChunks(true);if(photo){display('HELSINKI 6.0 LITE','Haqiqiy 3D teksturalar yuklanmoqda...',96);await Promise.all([...photoPending]);if(!chunks.get(lastChunk)?.hi&&!chunks.get(lastChunk)?.lo)throw Error('Boshlang‘ich fotomesh yuklanmadi');}initTraffic();initTaxi();initShadows();weather?.set(window.CitySettings?.get('weather')||'clear');tickShadows();running=true;minimap();$('info').textContent=pname+' · '+mapTitle+(procedural?' · 10.1':' 6.0 LITE');$('street').textContent=mapTitle+' markazi';scene.fog.near=procedural?180:photo?180:110;scene.fog.far=($('quality').value==='sharp'?'low':$('quality').value)==='low'?500:750;if(procedural){R.toneMappingExposure=1.08;sun.shadow.mapSize.set(M?1024:2048,M?1024:2048);R.shadowMap.needsUpdate=true;}window.cityRefreshQuality?.();$('credits').textContent=procedural?'CITY DRIVE · Original JSON xarita':photo?'© City of Helsinki 2017 · CC BY 4.0 / OSM © contributors':'© OpenStreetMap contributors · ODbL';{const logo=document.querySelector('#hud .logo');logo.innerHTML='<b>CITY</b> ';logo.append(document.createTextNode(String(mapTitle).toUpperCase()));}
+   oldStart();MAPM=2;const initialTime=window.CitySettings?.get('time')||'day';autoDay=procedural&&initialTime==='auto';setNight(initialTime==='night');$('autoDay').textContent=(M?'':'T · ')+(autoDay?'AUTO: ON':'AUTO: OFF');if(photo)R.shadowMap.enabled=false;window.cityBounds=data.bounds;LX=Math.max(Math.abs(data.bounds[0]),Math.abs(data.bounds[2]));LZ=Math.max(Math.abs(data.bounds[1]),Math.abs(data.bounds[3]));document.body.classList.add('realmap');document.body.classList.toggle('procedural-map',procedural);placeCars();initHomeServices();respawnPoint={x:P.x,z:P.z,heading:pa};for(const c of cars)if(c.g.visible)CityPhysics.fitCarGround(c,THREE,gh);updateChunks(true);if(photo){display('HELSINKI 6.0 LITE','Haqiqiy 3D teksturalar yuklanmoqda...',96);await Promise.all([...photoPending]);if(!chunks.get(lastChunk)?.hi&&!chunks.get(lastChunk)?.lo)throw Error('Boshlang‘ich fotomesh yuklanmadi');}initTraffic();initTaxi();initShadows();weather?.set(window.CitySettings?.get('weather')||'clear');tickShadows();running=true;minimap();$('info').textContent=pname+' · '+mapTitle+(procedural?' · 10.1':' 6.0 LITE');$('street').textContent=mapTitle+' markazi';scene.fog.near=procedural?180:photo?180:110;scene.fog.far=($('quality').value==='sharp'?'low':$('quality').value)==='low'?500:750;if(procedural){R.toneMappingExposure=1.08;sun.shadow.mapSize.set(M?1024:2048,M?1024:2048);R.shadowMap.needsUpdate=true;}window.cityRefreshQuality?.();$('credits').textContent=procedural?'CITY DRIVE · Original JSON xarita':photo?'© City of Helsinki 2017 · CC BY 4.0 / OSM © contributors':'© OpenStreetMap contributors · ODbL';{const logo=document.querySelector('#hud .logo');logo.innerHTML='<b>CITY</b> ';logo.append(document.createTextNode(String(mapTitle).toUpperCase()));}
    $('loadPane').hidden=true;toast(procedural?'Riverside City · kunlik missiyalar va taksi':photo?'Helsinki 3D · haqiqiy fotomodel':'Haqiqiy Guliston xaritasi tayyor');
   }catch(e){console.error(e);$('loadPane').hidden=true;$('assetStatus').textContent='Xarita ochilmadi. Eski xaritadan foydalaning.';$('go').disabled=$('go2').disabled=$('goGul').disabled=$('goHel').disabled=false}
   loading=false;window.cityLoading=false;

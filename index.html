@@ -1,4 +1,4 @@
-<!DOCTYPE html><html lang="uz" data-cd-boot-total="35"><head><meta charset="utf-8">
+<!DOCTYPE html><html lang="uz" data-cd-boot-total="37"><head><meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
 <title>CITY DRIVE — Riverside City</title>
 <style>
@@ -118,6 +118,64 @@ body.play.combat-armed:not(.mapbig):not(.car) #combatCross{display:block}
 }
 </style>
 
+<style id="city-return-menu-style">
+#gameMenuHome{
+ display:inline-grid;place-items:center;flex:none;width:34px;height:34px;padding:4px;
+ border:1px solid #b4c2d16b;border-radius:6px;background:#14232fdb;color:#ffe3a3;cursor:pointer;touch-action:manipulation
+}
+#gameMenuHome svg{display:block;width:20px;height:20px;pointer-events:none}
+#gameMenuHome:active{filter:brightness(1.4)}
+body.m.play #gameMenuHome{width:30px;height:30px;padding:4px}
+body.m.play #gameMenuHome svg{width:18px;height:18px}
+@media(max-width:640px) and (orientation:landscape){body.m.play #gameMenuHome{width:27px;height:27px;padding:3px}}
+#gameMenuExitDialog{position:fixed;inset:0;z-index:28;display:grid;place-items:center;padding:14px;background:#060b13bc;touch-action:none;pointer-events:auto}
+#gameMenuExitDialog[hidden]{display:none!important}
+.game-menu-exit-card{width:min(408px,94vw);max-height:calc(100dvh - 28px);overflow:auto;display:grid;gap:15px;padding:22px;border:1px solid #7590a77a;border-radius:13px;background:#131f2c;box-shadow:0 15px 50px #000a;color:#f4f7fa;text-align:center}
+.game-menu-exit-card h2{font:850 clamp(19px,4vw,24px)/1.2 system-ui;margin:0}
+.game-menu-exit-card p{font:500 14px/1.45 system-ui;color:#b9c6d5;margin:0}
+.game-menu-exit-actions{display:grid;grid-template-columns:1fr 1fr;gap:9px}
+.game-menu-exit-actions button{min-height:44px;border:1px solid #9aafc44f;border-radius:7px;background:#243343;color:#f2f6fa;font:750 14px system-ui;padding:11px 8px;cursor:pointer;touch-action:manipulation}
+#gameMenuConfirm{background:#ffd040;color:#111820;border-color:#ffd040}
+#gameMenuHome:focus-visible,.game-menu-exit-actions button:focus-visible{outline:2px solid #fff;outline-offset:2px}
+body.city-return-open #economyHud,body.city-return-open #moveControls,body.city-return-open #actionControls,body.city-return-open #mapTools{pointer-events:none!important}
+@media(max-height:440px) and (orientation:landscape){.game-menu-exit-card{gap:11px;padding:18px}.game-menu-exit-card p{font-size:13px}}
+</style>
+<style id="home-zone-style">
+#homeServicePrompt[hidden],#homeServiceDialog[hidden],#homeServiceNotice[hidden]{display:none!important}
+#homeServicePrompt{display:none}
+body.play:not(.mapbig):not(.defeated):not(.city-mission-open):not(.city-return-open):not(.city-home-service-open) #homeServicePrompt:not([hidden]){
+ position:fixed;display:grid;justify-items:center;gap:7px;bottom:max(47px,calc(env(safe-area-inset-bottom) + 38px));left:50%;transform:translateX(-50%);
+ z-index:5;max-width:44vw;padding:9px 12px;border:1px solid #8acffa83;border-radius:9px;background:#12212ee8;color:#e8f4ff;text-align:center;pointer-events:auto;font:700 clamp(10px,1.3vw,14px)/1.22 system-ui
+}
+#homeServicePrompt[data-kind="repair"]{border-color:#ffcb55a0!important}
+#homeServiceOpen{border:0;border-radius:6px;padding:9px 15px;background:#65c7fa;color:#14202b;font:850 clamp(11px,1.5vw,14px) system-ui;cursor:pointer;touch-action:manipulation}
+#homeServicePrompt[data-kind="repair"] #homeServiceOpen{background:#ffcb55}
+#homeServiceOpen:disabled{opacity:.45;cursor:default}
+#homeServiceDialog{position:fixed;inset:0;display:grid;place-items:center;padding:max(12px,env(safe-area-inset-top)) max(12px,env(safe-area-inset-right)) max(12px,env(safe-area-inset-bottom)) max(12px,env(safe-area-inset-left));z-index:27;background:#050b14c9;pointer-events:auto;touch-action:none}
+.home-service-panel{display:flex;flex-direction:column;gap:12px;width:min(820px,94vw);max-height:calc(100dvh - 26px);padding:15px 18px;background:#14212f;border:1px solid #8096aa66;border-radius:13px;box-shadow:0 18px 62px #0009;overflow:hidden}
+.home-service-panel header{display:flex;align-items:center;gap:12px;flex:none}.home-service-panel h2{flex:1;font:850 clamp(17px,3vw,24px)/1.18 system-ui}
+#homeServiceBalance{color:#baf4bf;font:800 clamp(13px,2vw,19px) system-ui;white-space:nowrap}
+#homeServiceClose{flex:none;border:1px solid #9aafc466;background:#213141;color:white;border-radius:7px;width:39px;height:39px;font:650 26px system-ui;cursor:pointer}
+#homeServiceNotice{font:650 13px/1.3 system-ui;color:#ffdf83;flex:none;text-align:center}
+#homeServiceBody{overflow-y:auto;min-height:0;touch-action:pan-y;overscroll-behavior:contain;padding:3px;scrollbar-width:thin}
+.home-zone-cars{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:9px}
+.home-zone-car{min-width:0;display:grid;gap:5px;padding:10px;background:#203142;border-radius:8px;border:1px solid #91abc136;justify-items:start}
+.home-zone-car img{width:100%;max-height:120px;object-fit:contain;background:#2a3b4c;border-radius:6px}
+.home-zone-car h3,.home-repair-summary h3{font:800 clamp(13px,2.2vw,17px)/1.2 system-ui}
+.home-zone-car small{font:650 12px system-ui;color:#b6c8d7}
+.home-zone-car button,.home-repair-summary button{width:100%;min-height:36px;border:1px solid #8fa6ba66;border-radius:6px;background:#293b4a;color:#eaf2f7;font:750 clamp(10px,1.6vw,13px) system-ui;padding:7px 9px;cursor:pointer;touch-action:manipulation}
+.home-zone-car button:disabled,.home-repair-summary button:disabled{opacity:.6;cursor:default}
+button.home-zone-primary{background:#ffd040;border-color:#ffd040;color:#15212b}
+.home-repair-summary{display:grid;gap:12px;width:min(420px,100%);margin:auto;padding:14px;background:#203142;border-radius:8px;border:1px solid #91abc137;color:#dbe9f6}
+.home-repair-summary strong{font:850 20px system-ui;color:#ffd040}
+.home-repair-summary progress{width:100%;accent-color:#ffd040}
+.home-repair-summary p{font:600 14px/1.3 system-ui}
+@media(max-height:430px) and (orientation:landscape){
+ .home-service-panel{padding:10px 12px;gap:7px}.home-service-panel header{gap:8px}#homeServiceClose{width:34px;height:34px}
+ .home-zone-car img{max-height:86px}.home-zone-car{padding:8px;gap:4px}#homeServicePrompt{padding:6px 8px!important;gap:4px!important}
+ #homeServiceOpen{padding:7px 11px}
+}
+</style>
 </head><body>
 <section id="bootPane" aria-label="O‘yin yuklanmoqda">
  <div class="cd-load-card">
@@ -254,7 +312,22 @@ body.play.combat-armed:not(.mapbig):not(.car) #combatCross{display:block}
   })();
 </script>
 <div id="hud"><div class="logo"><b>CITY</b> DRIVE</div><div id="info"></div><div id="dayState" hidden>KUN</div></div>
-<div id="economyHud"><strong id="hudMoney">$ 5 000</strong><button type="button" id="missionGameOpen" aria-label="Missiyalar" title="J — missiyalar"><span id="missionHudText">MISSIYA</span></button><button type="button" id="taxiGameOpen" aria-label="Taksi qilish" aria-pressed="false" title="Taksi qilish">TAKSI QILISH</button></div>
+<div id="economyHud"><strong id="hudMoney">$ 5 000</strong><button type="button" id="missionGameOpen" aria-label="Missiyalar" title="J — missiyalar"><span id="missionHudText">MISSIYA</span></button><button type="button" id="taxiGameOpen" aria-label="Taksi qilish" aria-pressed="false" title="Taksi qilish">TAKSI QILISH</button><button type="button" id="gameMenuHome" aria-label="Bosh menyuga qaytish" title="H — Bosh menyu"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 10.5 12 3l9 7.5M5.5 9.5V21h13V9.5M10 21v-7h4v7"/></svg></button></div>
+<section id="gameMenuExitDialog" role="dialog" aria-modal="true" aria-labelledby="gameMenuExitTitle" hidden>
+ <div class="game-menu-exit-card">
+   <h2 id="gameMenuExitTitle">Bosh menyuga qaytish?</h2>
+   <p>Pulingiz, sotib olingan mashinalaringiz va saqlangan missiya natijalari saqlanadi. Joriy safar tugaydi.</p>
+   <div class="game-menu-exit-actions"><button type="button" id="gameMenuCancel">Davom etish</button><button type="button" id="gameMenuConfirm">Bosh menyu</button></div>
+ </div>
+</section>
+<div id="homeServicePrompt" hidden><span id="homeServiceHint"></span><button type="button" id="homeServiceOpen" title="G — Garaj xizmati">GARAJ</button></div>
+<section id="homeServiceDialog" role="dialog" aria-modal="true" aria-labelledby="homeServiceTitle" hidden>
+ <div class="home-service-panel">
+  <header><h2 id="homeServiceTitle">Garaj</h2><strong id="homeServiceBalance"></strong><button type="button" id="homeServiceClose" aria-label="Yopish">×</button></header>
+  <p id="homeServiceNotice" role="status" hidden></p>
+  <div id="homeServiceBody"></div>
+ </div>
+</section>
 <div id="missionReward" role="status" hidden></div>
 <div id="taxiHud" hidden><strong id="taxiHudTitle"></strong><span id="taxiHudDetail"></span></div>
 <section id="missionGameDialog" role="dialog" aria-modal="true" aria-labelledby="missionGameTitle" hidden>
@@ -432,6 +505,7 @@ THE SOFTWARE.
 <script defer data-cd-boot src="city/city-economy.js?v=10.6.0"></script>
 <script defer data-cd-boot src="city/city-taxi.js?v=10.4.7"></script>
 <script defer data-cd-boot src="city/city-quality.js?v=10.6.0"></script>
+<script defer data-cd-boot src="city/city-home-zones.js"></script>
 <script defer data-cd-boot src="city/city-home.js?v=10.5.4"></script>
 <script defer data-cd-boot src="city/city-collision.js?v=10.6.0"></script>
 <script defer data-cd-boot src="city/city-combat.js?v=10.6.0"></script>
@@ -457,6 +531,7 @@ THE SOFTWARE.
 <script defer data-cd-boot src="engine-5.js?v=10.6.1"></script>
 <script defer data-cd-boot src="city/city-mobile.js?v=10.2"></script>
 <script defer data-cd-boot src="city/city-menu.js?v=10.5.5"></script>
+<script defer data-cd-boot src="city/city-return-menu.js"></script>
 <script>
   // Deferred scripts execute in their original order before DOMContentLoaded.
   document.addEventListener('DOMContentLoaded',()=>{
