@@ -105,6 +105,24 @@ body.city-mission-open{touch-action:pan-y}
 @media(max-width:640px) and (orientation:landscape){
  body.m.play #economyHud{gap:3px;left:calc(var(--hud-left) + 31px)}
  body.m.play #missionGameOpen,body.m.play #taxiGameOpen{font-size:9px;padding:4px 5px}
- body.m.play.combat-ready:not(.mapbig):not(.car) #combatSelect{top:calc(var(--hud-top) + 30px)}
- body.m.play.combat-armed:not(.mapbig):not(.car) #combatReload:not([hidden]){top:calc(var(--hud-top) + 67px)}
+}
+/* The economy row now includes the home icon. Keep the weapon controls in
+   a separate row on landscape phones, including wide phones with large
+   balances. The tallest economy control is 30px; leave a 10px gap. */
+@media(orientation:landscape){
+ body.m.play.combat-ready:not(.mapbig):not(.car) #combatSelect{
+  top:calc(var(--hud-top) + 40px);
+ }
+ body.m.play.combat-armed:not(.mapbig):not(.car) #combatReload:not([hidden]){
+  top:calc(var(--hud-top) + 78px);
+ }
+}
+/* A narrow desktop window can have the same crowding. */
+@media(max-width:1000px) and (orientation:landscape){
+ body.play:not(.m).combat-ready:not(.mapbig):not(.car) #combatSelect{
+  top:calc(max(7px,env(safe-area-inset-top)) + 44px);
+ }
+ body.play:not(.m).combat-armed:not(.mapbig):not(.car) #combatReload:not([hidden]){
+  top:calc(max(7px,env(safe-area-inset-top)) + 93px);
+ }
 }
