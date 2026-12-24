@@ -1,0 +1,50 @@
+const assert=require('node:assert/strict'),fs=require('node:fs'),path=require('node:path'),vm=require('node:vm');
+const source=fs.readFileSync(path.join(__dirname,'city-settings.js'),'utf8'),html=fs.readFileSync(path.join(__dirname,'../index.html'),'utf8');
+const core=fs.readFileSync(path.join(__dirname,'../engine-4.js'),'utf8'),adapter=fs.readFileSync(path.join(__dirname,'../engine-5.js'),'utf8'),css=fs.readFileSync(path.join(__dirname,'city-mobile.css'),'utf8');
+const stored=new Map([['city-drive-settings-v1',JSON.stringify({master:30,engine:75,sensitivity:999,distance:'invalid',fps:false,controlSize:'large',controlOpacity:55,time:'night',shadows:false})]]);
+function node(type){
+ return {type,value:'',checked:false,textContent:'',events:{},addEventListener(k,cb){this.events[k]=cb},dispatchEvent(e){this.events[e.type]?.()},setAttribute(k,v){this[k]=v;}};
+}
+const classes=new Set(),props={},nodes={};
+for(const [,tag,key] of html.matchAll(/<(input|select|output|button)[^>]*? id="((?:setting-|value-)[^"]+|resetSettings)"[^>]*>/g)){
+ const match=html.match(new RegExp('id="'+key+'"[^>]*type="([^"]+)"'));
+ nodes[key]=node(match?.[1]||tag);
+}
+nodes.driftToggle=node('button');
+const quality=node('select');quality.value='high';let qualityChanged=0;quality.addEventListener('change',()=>qualityChanged++);
+const doc={body:{classList:{toggle(k,v){v?classes.add(k):classes.delete(k)}},setAttribute(k,v){props[k]=v},style:{setProperty(k,v){props[k]=v}}},getElementById:id=>nodes[id]};
+let refreshes=0;
+const setup=()=>{const ctx={document:doc,localStorage:{getItem:k=>stored.get(k),setItem:(k,v)=>stored.set(k,v)},cityRefreshQuality(){refreshes++},Event:class{constructor(type){this.type=type}}};ctx.window=ctx;vm.createContext(ctx);vm.runInContext(source,ctx);return ctx;};
+let ctx=setup(),S=ctx.CitySettings;
+assert.equal(S.get('master'),30);assert.equal(S.get('sensitivity'),180);assert.equal(S.get('distance'),'normal');
+assert(classes.has('city-fps-off'));assert.equal(props['data-control-size'],'large');assert.equal(props['--city-control-opacity'],'0.55');
+assert.equal(S.volume('engine'),.225);
+const fields=S.bind(doc,quality);assert.equal(fields.length,15);assert.equal(nodes['setting-master'].value,'30');assert.equal(nodes['value-master'].textContent,'30%');
+nodes['setting-master'].value='50';nodes['setting-master'].dispatchEvent({type:'input'});
+assert.equal(S.volume('engine'),.375);assert.equal(nodes['value-master'].textContent,'50%');
+assert.equal(S.get('drift'),true);assert.equal(nodes.driftToggle.textContent,'DRIFT: ON');
+nodes.driftToggle.dispatchEvent({type:'click'});assert.equal(S.get('drift'),false);assert.equal(nodes['setting-drift'].checked,false);assert.equal(nodes.driftToggle['aria-pressed'],'false');
+nodes['setting-drift'].checked=true;nodes['setting-drift'].dispatchEvent({type:'change'});assert.equal(nodes.driftToggle.textContent,'DRIFT: ON');
+nodes.driftToggle.dispatchEvent({type:'click'});
+nodes['setting-engine'].value='0';nodes['setting-engine'].dispatchEvent({type:'input'});assert.equal(S.volume('engine'),0);
+nodes['setting-fps'].checked=true;nodes['setting-fps'].dispatchEvent({type:'change'});assert(!classes.has('city-fps-off'));
+nodes['setting-minimap'].checked=false;nodes['setting-minimap'].dispatchEvent({type:'change'});assert(classes.has('city-minimap-off'));
+nodes['setting-shadows'].checked=true;nodes['setting-shadows'].dispatchEvent({type:'change'});assert.equal(refreshes,1);
+nodes['setting-distance'].value='far';nodes['setting-distance'].dispatchEvent({type:'change'});assert.equal(S.distance(),1.25);
+nodes['setting-weather'].value='rain';nodes['setting-weather'].dispatchEvent({type:'change'});assert.equal(S.get('weather'),'rain');nodes['setting-time'].value='auto';nodes['setting-time'].dispatchEvent({type:'change'});
+nodes['setting-controlSize'].value='small';nodes['setting-controlSize'].dispatchEvent({type:'change'});assert.equal(props['data-control-size'],'small');
+nodes['setting-controlOpacity'].value='35';nodes['setting-controlOpacity'].dispatchEvent({type:'input'});assert.equal(props['--city-control-opacity'],'0.35');
+ctx=setup();S=ctx.CitySettings;assert.equal(S.get('drift'),false);assert.equal(S.get('master'),50);assert.equal(S.get('time'),'auto');assert.equal(S.get('weather'),'rain');assert.equal(S.get('controlSize'),'small');assert.equal(S.get('engine'),0);
+assert(!S.set('bad','x'));S.set('sensitivity',150);S.set('invertY',true);
+const look=core.slice(core.indexOf('function look(dx,dy)'),core.indexOf('let lp=null;'));
+Object.assign(ctx,{yaw:0,pit:.4,lastLook:0,performance:{now:()=>123},clamp:(v,a,b)=>Math.max(a,Math.min(b,v))});
+vm.runInContext(look+'\nlook(20,20);',ctx);
+assert(Math.abs(ctx.yaw+.18)<1e-9&&Math.abs(ctx.pit-.25)<1e-9,'actual look handler uses sensitivity and invert setting');
+assert.equal(ctx.lastLook,123);
+S.bind(doc,quality);nodes.resetSettings.dispatchEvent({type:'click'});assert.equal(quality.value,'auto');assert.equal(qualityChanged,1);assert.equal(S.volume('engine'),1);assert.equal(S.distance(),1);assert.equal(S.get('drift'),true);assert.equal(nodes.driftToggle.textContent,'DRIFT: ON');assert.equal(S.get('time'),'day');assert.equal(S.get('weather'),'clear');
+assert.equal(nodes['value-master'].textContent,'100%');assert(!classes.has('city-minimap-off'));
+assert(css.includes('body.city-minimap-off:not(.mapbig) #mm'));assert(css.includes('var(--city-control-opacity,1)'));assert(css.includes('[data-control-size="large"]'));
+assert(core.includes("volume=window.CitySettings?.volume('engine')"));assert(core.includes('get("shadows")!==false'));
+assert(adapter.includes("initialTime==='night'")&&adapter.includes("initialTime==='auto'")&&adapter.includes('window.CitySettings?.distance()'));
+assert(fs.readFileSync(path.join(__dirname,'city-combat.js'),'utf8').includes("volume('effects')"));
+console.log('PASS settings controls, saved preferences, validation, real camera input, audio multipliers, HUD opacity and size, minimap, time, shadow switch and reset');

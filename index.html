@@ -1,0 +1,340 @@
+<!DOCTYPE html><html lang="uz"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
+<title>CITY DRIVE — Riverside City</title>
+<style>
+
+*{box-sizing:border-box;margin:0;-webkit-tap-highlight-color:transparent;user-select:none;-webkit-user-select:none}
+html,body{height:100%;overflow:hidden;background:#000;font-family:system-ui,sans-serif;color:#fff;touch-action:none}
+canvas.gl{position:fixed;inset:0;width:100%;height:100%;image-rendering:auto}
+.logo{font:900 28px/1 Impact,'Arial Black',sans-serif;letter-spacing:2px;text-shadow:0 2px 8px #000}.logo b{color:#f7c52b}
+#menu{position:fixed;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:14px;padding:20px;text-align:center;background:linear-gradient(#000a,#0004 40%,#000c)}
+#menu .logo{font-size:min(14vw,76px)}
+#menu p{font-size:13px;opacity:.85;max-width:380px;line-height:1.5}
+#nm{width:240px;padding:12px;border-radius:10px;border:2px solid #f7c52b;background:#000a;color:#fff;font-size:18px;text-align:center;user-select:text;-webkit-user-select:text}
+#go{padding:14px 44px;border:0;border-radius:10px;background:#f7c52b;color:#111;font:800 20px Impact,sans-serif;letter-spacing:2px;cursor:pointer}
+#hud{position:fixed;inset:0;pointer-events:none;display:none;padding:max(10px,env(safe-area-inset-top)) 12px 12px}
+#hud .logo{font-size:22px}
+#info{margin-top:6px;font-size:13px;text-shadow:0 1px 4px #000;line-height:1.5}
+#mm{position:fixed;top:max(10px,env(safe-area-inset-top));right:12px;width:100px;height:100px;border-radius:50%;border:2px solid #fff8;background:#0008}
+#hint{position:fixed;left:50%;bottom:150px;transform:translateX(-50%);background:#000a;padding:8px 14px;border-radius:20px;font-size:14px;white-space:nowrap;display:none}
+
+body:not(.m) #hint{bottom:30px}
+.mb{position:fixed;display:none;align-items:center;justify-content:center;border-radius:50%;background:#fff3;border:2px solid #fff7;font:700 12px sans-serif;text-align:center;touch-action:none}
+body.m.play .mb.w,body.m.play .mb.both{display:flex}
+body.m.play.car .mb.w{display:none}
+body.m.play.car .mb.c{display:flex}
+#joy{left:28px;bottom:28px;width:130px;height:130px}
+#knob{position:absolute;left:50%;top:50%;width:54px;height:54px;border-radius:50%;background:#fffa;transform:translate(-50%,-50%)}
+#bJump{right:112px;bottom:36px;width:70px;height:70px}
+#bE{right:28px;bottom:120px;width:70px;height:70px;background:#f7c52b66}
+#bGas{right:24px;bottom:28px;width:88px;height:88px;background:#2e7d3299}
+#bBr{right:124px;bottom:28px;width:74px;height:74px;background:#c6282899}
+#bL{left:24px;bottom:28px;width:80px;height:80px;font-size:28px}
+#bR{left:116px;bottom:28px;width:80px;height:80px;font-size:28px}
+
+#menu{background:linear-gradient(90deg,#07101aee,#07101a55 65%,#07101a88);align-items:flex-start;text-align:left;padding:clamp(24px,8vw,100px)}
+#menu .logo{font-size:clamp(36px,8vw,90px);letter-spacing:3px}#menu p{color:#d5e0ea}#nm,#go{border-radius:6px}#go{box-shadow:0 8px 30px #0007}#mm{display:none;width:132px;height:132px;border:3px solid #e9eef4aa;box-shadow:0 4px 20px #0008}body.play #mm{display:block}#quality{background:#182331;color:white;border:1px solid #ffffff55;padding:9px;border-radius:6px}#fps{position:fixed;right:14px;top:150px;font-size:12px;color:white;text-shadow:0 1px 4px black;display:none}body.play #fps{display:block}@media(max-width:600px){#mm{width:94px;height:94px}#fps{top:108px}#menu{align-items:center;text-align:center}}
+
+/* 5.0 */
+#menu{background:linear-gradient(90deg,#071421f5 0%,#071421b5 40%,#07142122 100%);gap:16px}#menu .logo{letter-spacing:0;font-family:system-ui,sans-serif;font-weight:950;font-size:clamp(40px,7vw,88px);line-height:0.92;max-width:480px}.eyebrow{font-size:11px;font-weight:800;letter-spacing:4px;color:#f7c52b}#assetStatus{font-weight:700;color:#a7e6c3!important;opacity:1!important}#go,#go2{font-family:system-ui!important;letter-spacing:1px;font-weight:900;font-size:15px;min-width:240px}#go2{color:#e7eced!important;border-color:#8493a8!important}#street{position:fixed;bottom:20px;left:20px;font-size:14px;font-weight:700;text-shadow:0 2px 4px black;display:none;pointer-events:none}body.play #street{display:block}#mapToggle{display:none;position:fixed;right:12px;top:180px;border:1px solid #ffffff55;background:#0e1a25cf;color:white;font-size:11px;border-radius:6px;padding:7px 10px;cursor:pointer}body.play #mapToggle{display:block}#credits{display:none;position:fixed;bottom:5px;right:8px;color:#e5e9ea;background:#0008;font-size:10px;padding:4px;border-radius:3px;pointer-events:none}body.realmap #credits{display:block}#loadPane{position:fixed;inset:0;z-index:10;background:#071421eF;display:flex;align-items:center;justify-content:center;text-align:center;padding:22px}#loadPane[hidden]{display:none}#loadPane>div{width:min(420px,90vw);border:1px solid #ffffff2a;border-radius:18px;background:#122639;padding:26px}#loadPane strong{font-size:22px}#loadPane p{font-size:13px;margin:14px 0;color:#ceebfd}#loadPane progress{width:100%;accent-color:#f7c52b}body.mapbig #mm{width:min(88vw,85vh);height:min(88vw,85vh);top:50%;left:50%;right:auto;transform:translate(-50%,-50%);border-radius:12px;z-index:5}#hud .logo{font-size:17px}#hud #info{background:#102133b5;border-radius:8px;padding:8px;display:inline-block}body.mapbig #mapToggle{top:12px;z-index:6}#mm{background:#16272c}body:not(.realmap) #mapToggle{display:none}@media(max-width:600px){#street{bottom:180px;font-size:11px;left:10px}#mapToggle{top:133px}#credits{font-size:9px}#menu .logo{font-size:50px}#menu{gap:10px}#loadPane strong{font-size:18px}}
+
+
+#menu{overflow:auto;justify-content:center;gap:11px;padding:clamp(20px,5vw,80px);align-items:flex-start}#menu .logo{font-size:clamp(42px,6vw,83px)}
+.otherMaps{display:flex;gap:8px;flex-wrap:wrap}.otherMaps button{font:650 13px system-ui!important;padding:9px 13px!important;background:#132331df;color:#e4e9ec!important;border:1px solid #708392!important;border-radius:6px!important;min-width:0!important;cursor:pointer}
+.editMap{display:grid;gap:5px;width:min(340px,90vw);font-size:13px;padding-top:6px}.editMap input{color:#c5d0d8;font-size:12px;max-width:100%}.editMap a{color:#f7c52b;text-decoration:underline;text-underline-offset:3px;width:max-content}.editMap label{font-weight:700}.editMap span{font-size:12px;color:#9eacba}
+#menu label[for="driverCar"]{display:grid;gap:5px;max-width:min(360px,90vw);font-size:14px;font-weight:650;color:#dbe8f3}#driverCar{max-width:100%;border:1px solid #7890a2;border-radius:6px;background:#142431;color:#f5f7fa;font:inherit;padding:8px 10px}
+#dayState{position:fixed;top:56px;left:20px;font-size:12px;color:#f6d37e;font-weight:700;text-shadow:0 2px 5px #000}#autoDay{position:fixed;bottom:50px;right:20px;background:#101820d9;border:1px solid #ffffff55;border-radius:6px;color:#fff;padding:9px;font-weight:700;cursor:pointer}
+body:not(.play) #dayState,body:not(.play) #autoDay{display:none}
+@media(max-height:670px){#menu{gap:7px;padding:15px 28px}#menu .logo{font-size:42px}#menu p{font-size:12px}#nm{padding:7px}#go{padding:10px 22px}}
+/* Minimal start menu — only the title and start button in the normal state. */
+#gameDefaults{display:none!important}
+#menu{align-items:center;justify-content:center;text-align:center;gap:clamp(24px,5vh,44px);padding:max(20px,env(safe-area-inset-top)) 20px max(20px,env(safe-area-inset-bottom));overflow:hidden}
+#menu .logo{font-size:clamp(36px,11vw,88px);max-width:none;white-space:nowrap}
+#menu #go{min-width:0;max-width:100%;width:min(380px,100%);padding:16px 18px;font-size:clamp(15px,4.2vw,19px);letter-spacing:1px;line-height:1.35}
+#menu #go:disabled{opacity:.64;cursor:wait}
+#menu #menuError{font-size:14px;line-height:1.5;color:#ffb870;max-width:380px}
+#menu #menuError[hidden]{display:none!important}
+
+/* Compact inventory HUD; the existing game controls remain intact. */
+#combatSelect,#combatReload,#combatFire{display:none;position:fixed;z-index:3;color:#fff;font:750 13px system-ui;cursor:pointer;background:#101b28dc;border:1px solid #ffffff66;border-radius:9px;touch-action:none}
+body.play.combat-ready:not(.mapbig):not(.car) #combatSelect{display:block;top:max(12px,env(safe-area-inset-top));left:50%;transform:translateX(-50%);padding:10px 14px;color:#f8ce48;min-width:140px;}
+body.play.combat-armed:not(.mapbig):not(.car) #combatReload:not([hidden]){display:block;top:60px;left:50%;transform:translateX(-50%);padding:6px 12px}
+body.m.play.combat-armed:not(.mapbig):not(.car) #combatFire{display:flex;align-items:center;justify-content:center;right:24px;bottom:28px;width:78px;height:78px;border-radius:50%;background:#b44f35ad;border:2px solid #ffdfccaa;font-size:14px;}
+#combatCross{position:fixed;display:none;left:50%;top:50%;width:24px;height:24px;transform:translate(-50%,-50%);pointer-events:none;z-index:2;filter:drop-shadow(0 1px 2px #000)}
+#combatCross::before,#combatCross::after{content:"";position:absolute;background:#fff;border-radius:1px}
+#combatCross::before{left:0;right:0;height:2px;top:11px}#combatCross::after{top:0;bottom:0;width:2px;left:11px}
+body.play.combat-armed:not(.mapbig):not(.car) #combatCross{display:block}
+#combatHit{position:fixed;left:50%;top:calc(50% + 25px);transform:translateX(-50%);color:#ffe3a0;text-shadow:0 1px 5px #000;font-weight:750;font-size:14px;pointer-events:none;z-index:2}
+#combatHit[hidden]{display:none!important}
+@media(max-width:560px){body.play.combat-ready:not(.mapbig):not(.car) #combatSelect{top:110px;padding:8px 11px;min-width:120px;font-size:12px}body.play.combat-armed:not(.mapbig):not(.car) #combatReload:not([hidden]){top:150px;font-size:11px}}
+</style>
+<link rel="stylesheet" href="city/city-mobile.css?v=10.6.1"><link rel="stylesheet" href="city/city-menu.css?v=10.4.6"><link rel="stylesheet" href="city/city-economy.css?v=10.6.1"><style>#weatherFlash{position:fixed;inset:0;background:#eaf5ff;opacity:0;pointer-events:none;z-index:2}#weatherToggle{display:none}body.play #weatherToggle{display:block}body.play:not(.m) #weatherToggle{position:fixed;right:16px;top:213px;z-index:4;width:44px;height:38px;background:#102031df;border:1px solid #ffffff65;border-radius:8px;color:white;font-size:19px;cursor:pointer}body.mapbig #weatherToggle{display:none!important}</style>
+</head><body>
+<main id="menu">
+  <div class="menu-brand">
+    <div class="logo"><b>CITY</b><span>DRIVE</span></div>
+    <div class="menu-location">RIVERSIDE CITY</div>
+  </div>
+  <nav class="menu-actions" id="menuActions" aria-label="Bosh menyu">
+    <button id="openProfile" type="button" aria-label="Profil" title="Profil" aria-haspopup="dialog"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="8" r="4"/><path d="M4 21v-2a8 8 0 0 1 16 0v2"/></svg></button>
+    <button id="go" type="button" disabled><span>O‘YNASH</span><span aria-hidden="true">▶</span></button>
+    <div class="menu-icons" role="group" aria-label="O‘yin bo‘limlari">
+      <button id="openGarage" type="button" aria-label="Garaj" title="Garaj" aria-haspopup="dialog"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 21V9l9-6 9 6v12M6 21V10h12v11M8 15l1.5-3h5l1.5 3M8 15h8v4H8zM9 19v1m6-1v1"/></svg></button>
+      <button id="openTuning" type="button" aria-label="Tuning" title="Tuning" aria-haspopup="dialog"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M14.7 6.3a5 5 0 0 0-6.4 6.4L3 18l3 3 5.3-5.3a5 5 0 0 0 6.4-6.4L15 12l-3-3z"/><path d="m17 3 4 4M5.5 18.5h.01"/></svg></button>
+      <button id="openMissions" type="button" aria-label="Missiyalar" title="Missiyalar" aria-haspopup="dialog"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="5" y="5" width="14" height="16" rx="2"/><rect x="9" y="3" width="6" height="4" rx="1"/><path d="m8 13 2 2 4-4m-6 7h8"/></svg></button>
+      <button id="openShop" type="button" aria-label="Avtosalon" title="Avtosalon" aria-haspopup="dialog"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 9 5.5 4h13L21 9M3 9h18v3a3 3 0 0 1-6 0 3 3 0 0 1-6 0 3 3 0 0 1-6 0V9zm2 6v6h14v-6M9 21v-5h6v5"/></svg></button>
+      <button id="openMultiplayer" type="button" aria-label="Multiplayer" title="Multiplayer" aria-haspopup="dialog"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="9" cy="8" r="3"/><path d="M3 20v-2a6 6 0 0 1 12 0v2m1-15a3 3 0 0 1 0 6m2 3a5 5 0 0 1 3 4v2"/></svg></button>
+      <button id="openSettings" type="button" aria-label="Sozlamalar" title="Sozlamalar" aria-haspopup="dialog"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9.02 4.79 L10.25 4.40 L10.42 2.02 L13.58 2.02 L13.75 4.40 L14.98 4.79 L16.13 5.39 L17.94 3.83 L20.17 6.06 L18.61 7.87 L19.21 9.02 L19.60 10.25 L21.98 10.42 L21.98 13.58 L19.60 13.75 L19.21 14.98 L18.61 16.13 L20.17 17.94 L17.94 20.17 L16.13 18.61 L14.98 19.21 L13.75 19.60 L13.58 21.98 L10.42 21.98 L10.25 19.60 L9.02 19.21 L7.87 18.61 L6.06 20.17 L3.83 17.94 L5.39 16.13 L4.79 14.98 L4.40 13.75 L2.02 13.58 L2.02 10.42 L4.40 10.25 L4.79 9.02 L5.39 7.87 L3.83 6.06 L6.06 3.83 L7.87 5.39 Z"/><circle cx="12" cy="12" r="3.1"/></svg></button>
+      <button id="openControls" type="button" aria-label="Boshqaruv" title="Boshqaruv" aria-haspopup="dialog"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 7h12c2 0 3.1 1.7 3.5 3.5l1 5.5c.6 3-2 4-4 2l-3-3h-7l-3 3c-2 2-4.6 1-4-2l1-5.5C2.9 8.7 4 7 6 7Z"/><path d="M5 11h6m-3-3v6m8-3h.01m3 2h.01"/></svg></button>
+    </div>
+  </nav>
+  <p id="menuError" role="alert" hidden></p>
+  <div class="menu-wallet" aria-label="O‘yin balansi"><span id="menuMoney">$ 5 000</span></div>
+  <div class="menu-car-info" id="menuCarInfo" hidden>
+    <div class="menu-car-name" id="menuCarName"></div>
+  </div>
+  <section id="menuPanel" role="dialog" aria-modal="true" aria-labelledby="menuPanelTitle" hidden>
+    <div class="menu-panel-card">
+      <header><h2 id="menuPanelTitle">Sozlamalar</h2><button type="button" id="closeMenuPanel" aria-label="Yopish">×</button></header>
+      <div id="menuSettings" hidden>
+        <div class="settings-grid">
+          <section class="settings-group"><h3>Grafika va ekran</h3>
+            <label class="setting-select" for="quality"><span>Grafika sifati</span><select id="quality"><option value="auto" selected>Avtomatik</option><option value="low">Yengil</option><option value="sharp">Tiniq</option><option value="high">Yuqori</option></select></label>
+            <label class="setting-toggle" for="setting-shadows"><span>Soyalar</span><input id="setting-shadows" type="checkbox" checked></label><label class="setting-toggle" for="setting-fps"><span>FPS ko‘rsatkichi</span><input id="setting-fps" type="checkbox" checked></label><label class="setting-toggle" for="setting-minimap"><span>Mini xarita</span><input id="setting-minimap" type="checkbox" checked></label></section>
+          <section class="settings-group"><h3>Ovoz</h3>
+            <div class="setting-row setting-slider"><label for="setting-master">Umumiy ovoz</label><output id="value-master" for="setting-master">100%</output><input id="setting-master" type="range" min="0" max="100" step="5" value="100"></div><div class="setting-row setting-slider"><label for="setting-engine">Motor ovozi</label><output id="value-engine" for="setting-engine">100%</output><input id="setting-engine" type="range" min="0" max="100" step="5" value="100"></div><div class="setting-row setting-slider"><label for="setting-effects">Effektlar ovozi</label><output id="value-effects" for="setting-effects">100%</output><input id="setting-effects" type="range" min="0" max="100" step="5" value="100"></div></section>
+          <section class="settings-group"><h3>Kamera</h3>
+            <div class="setting-row setting-slider"><label for="setting-sensitivity">Sezgirlik</label><output id="value-sensitivity" for="setting-sensitivity">100%</output><input id="setting-sensitivity" type="range" min="50" max="180" step="5" value="100"></div><label class="setting-select" for="setting-distance"><span>Kamera masofasi</span><select id="setting-distance"><option value="near">Yaqin</option><option value="normal" selected>O‘rtacha</option><option value="far">Uzoq</option></select></label><label class="setting-toggle" for="setting-invertY"><span>Vertikal yo‘nalishni teskari qilish</span><input id="setting-invertY" type="checkbox"></label></section>
+          <section class="settings-group"><h3>Boshqaruv</h3>
+            <label class="setting-toggle" for="setting-drift"><span>Drift</span><input id="setting-drift" type="checkbox" checked></label>
+            <label class="setting-select" for="setting-controlSize"><span>Tugmalar o‘lchami</span><select id="setting-controlSize"><option value="small">Kichik</option><option value="normal" selected>O‘rtacha</option><option value="large">Katta</option></select></label><div class="setting-row setting-slider"><label for="setting-controlOpacity">Tugmalar ko‘rinishi</label><output id="value-controlOpacity" for="setting-controlOpacity">100%</output><input id="setting-controlOpacity" type="range" min="35" max="100" step="5" value="100"></div></section>
+          <section class="settings-group"><h3>O‘yin muhiti</h3>
+            <label class="setting-select" for="setting-time"><span>Boshlang‘ich vaqt</span><select id="setting-time"><option value="day" selected>Kunduz</option><option value="night">Tun</option><option value="auto">Avtomatik almashinuv</option></select></label><label class="setting-select" for="setting-weather"><span>Ob-havo</span><select id="setting-weather"><option value="clear">Ochiq</option><option value="rain">Yomg‘ir</option><option value="storm">Momaqaldiroq</option><option value="auto">Avtomatik</option></select></label></section>
+          <section class="settings-group settings-reset"><button type="button" id="resetSettings">Standart sozlamalarga qaytarish</button></section>
+        </div>
+      </div>
+      <div id="menuControls" hidden>
+        <div class="menu-help-desktop"><dl><dt>W A S D</dt><dd>Harakatlanish / haydash</dd><dt>E</dt><dd>Mashinaga kirish / tushish</dd><dt>Space</dt><dd>Sakrash / qo‘l tormozi</dd><dt>Sichqoncha</dt><dd>Kamera</dd><dt>N / M</dt><dd>Kun va tun / xarita</dd><dt>J</dt><dd>Missiyalar</dd></dl></div>
+        <div class="menu-help-mobile"><dl><dt>Joystik</dt><dd>Harakatlanish</dd><dt>Gaz / tormoz</dt><dd>Haydash, to‘xtash va drift</dd><dt>Qo‘l tormozi (P)</dt><dd>Orqa g‘ildiraklarni bloklash va drift</dd><dt>D / R</dt><dd>Oldinga / orqaga</dd><dt>Kirish / tushish</dt><dd>Avtomobilga o‘tirish yoki chiqish</dd><dt>Ekranni surish</dt><dd>Kamera</dd></dl></div>
+      </div>
+      <div id="menuGarage" class="menu-section" hidden>
+        <p id="garageHelp">Boshlang‘ich avtomobilni tanlang.</p>
+        <select id="driverCar" hidden tabindex="-1" aria-hidden="true"><option>Ford Mustang Shelby GT500</option><option>Lamborghini Aventador</option><option>Dodge Challenger 2015</option><option selected>Nissan 180MX 1994</option><option>Dodge Charger</option><option>Humvee</option><option>Toyota AE86</option><option>Nissan GT-R</option><option>Mazda RX-7</option></select>
+        <div id="garageCars" class="garage-grid" role="group" aria-label="Boshlang‘ich avtomobillar"></div>
+      </div>
+      <div id="menuTuning" class="menu-section" hidden><p>Avtomobilni sozlash tizimi hali qo‘shilmagan.</p></div>
+      <div id="menuMissions" class="menu-section" hidden>
+        <div class="mission-balance"><span>Balans</span><strong id="missionMenuBalance">$ 5 000</strong></div>
+        <p id="dailyMenuStatus" class="daily-status"></p><p>Har kuni 3 ta topshiriq. Har birini kuniga bir marta bajaring.</p>
+        <div id="missionMenuList" class="mission-list"></div><div class="taxi-summary"><strong>TAKSI</strong><span>O‘yinda shaxsiy avtomobilingizga mining va Missiyalar orqali buyurtma oling. Har 20 metr uchun $1, eng ko‘pi $50.</span></div>
+      </div>
+      <div id="menuShop" class="menu-section" hidden>
+        <div class="mission-balance"><span>Balans</span><strong id="shopBalance">$ 5 000</strong></div><p>Avtomobilni sotib olib, garajdan tanlang.</p>
+        <ul id="shopCars" class="menu-catalog" aria-label="Avtomobillar"></ul>
+      </div>
+      <div id="menuMultiplayer" class="menu-section" hidden><p>Hozircha o‘yin bitta o‘yinchiga mo‘ljallangan. Onlayn rejim hali ulanmagan.</p></div>
+      <div id="menuProfile" class="menu-section" hidden>
+        <label for="nm">O‘yinchi nomi</label><input id="nm" type="text" placeholder="Ism kiriting..." value="" maxlength="24" autocomplete="off" spellcheck="false">
+        <dl class="menu-profile-stats"><div><dt>Boshlangan o‘yinlar</dt><dd id="profilePlayCount">0</dd></div><div><dt>Avtomobil</dt><dd id="profileCar"></dd></div><div><dt>Balans</dt><dd id="profileBalance">$ 5 000</dd></div><div><dt>Topilgan pul</dt><dd id="profileEarned">$ 0</dd></div><div><dt>Bajarilgan missiyalar</dt><dd id="profileMissions">0</dd></div><div><dt>Taksi buyurtmalari</dt><dd id="profileTaxiTrips">0</dd></div></dl>
+      </div>
+    </div>
+  </section>
+</main>
+<!-- Internal defaults remain available to the game engine, not the start menu. -->
+<div id="gameDefaults" hidden inert>
+  <button id="goHel" type="button">Helsinki</button>
+  <button id="goGul" type="button">Guliston</button>
+  <button id="go2" type="button">Klassik</button>
+  <input id="cityJson" type="file" accept=".json,application/json"><span id="jsonStatus"></span>
+
+
+  <p id="assetStatus">Mahalliy fayllar tayyorlanmoqda...</p><p id="help"></p>
+</div>
+<script>
+  // Only failures need an extra line; ordinary loading/status copy stays hidden.
+  (() => {
+    const status=document.getElementById('assetStatus'), error=document.getElementById('menuError');
+    new MutationObserver(() => {
+      const message=status.textContent||'';
+      if (/WebGL ishlamadi/.test(message)) { error.textContent=message; error.hidden=false; }
+      else if (/Xarita ochilmadi/.test(message)) { error.textContent='Xarita ochilmadi. Sahifani yangilab qayta urinib ko‘ring.'; error.hidden=false; }
+      else { error.hidden=true; }
+    }).observe(status,{childList:true,subtree:true,characterData:true});
+    document.getElementById('go').addEventListener('click',()=>{error.hidden=true;});
+  })();
+</script>
+<div id="hud"><div class="logo"><b>CITY</b> DRIVE</div><div id="info"></div><div id="dayState" hidden>KUN</div></div>
+<div id="economyHud"><strong id="hudMoney">$ 5 000</strong><button type="button" id="missionGameOpen" aria-label="Missiyalar" title="J — missiyalar"><span id="missionHudText">MISSIYA</span></button><button type="button" id="taxiGameOpen" aria-label="Taksi qilish" aria-pressed="false" title="Taksi qilish">TAKSI QILISH</button></div>
+<div id="missionReward" role="status" hidden></div>
+<div id="taxiHud" hidden><strong id="taxiHudTitle"></strong><span id="taxiHudDetail"></span></div>
+<section id="missionGameDialog" role="dialog" aria-modal="true" aria-labelledby="missionGameTitle" hidden>
+ <div class="mission-dialog-card"><header><h2 id="missionGameTitle">Missiyalar</h2><button id="missionGoShop" type="button" title="Balans va missiya saqlanadi, bosh menyu ochiladi">Avtosalon</button><button id="missionGameClose" type="button" aria-label="Yopish">×</button></header>
+ <div class="mission-dialog-scroll"><div class="mission-balance"><span>Balans</span><strong id="missionGameBalance">$ 5 000</strong></div><div id="dailyGameStatus" class="daily-status"></div><div id="missionGameList" class="mission-list"></div><article class="taxi-summary taxi-game-card"><div><strong>TAKSI</strong><span id="taxiGameDetail">Yo‘lovchini manzilga olib boring · $1 / 20 m · max $50</span></div><button id="taxiStart" type="button" class="mission-start">Buyurtma olish</button></article></div></div>
+</section>
+<div id="policeStatus" role="status" hidden></div>
+<div id="policeEscape" role="status" hidden>Politsiyadan qochib qutuldingiz</div>
+<div id="defeatPane" role="alertdialog" aria-modal="true" aria-labelledby="defeatTitle" hidden>
+  <div class="defeat-content"><div class="defeat-accent" aria-hidden="true"></div><h1 id="defeatTitle">Politsiyadan qocholmadingiz</h1><p>Qayta tirilish</p><strong><span id="defeatCount">10</span> s</strong></div>
+</div>
+<div id="weatherFlash" aria-hidden="true"></div><div id="rightHud"><canvas id="mm" width="100" height="100"></canvas><div id="fps"></div><div id="mapTools"><button id="mapToggle" type="button" title="Xaritani kengaytirish">M · XARITA</button><button id="autoDay" type="button" hidden>T · AUTO: OFF</button><button class="mb both" id="bN" type="button" aria-label="Tunni yoqish" title="Kun va tun">🌙</button><button id="weatherToggle" type="button" title="Ob-havo (V)" aria-label="Ob-havoni almashtirish">☀</button></div></div>
+<button id="driftToggle" type="button" aria-pressed="true" aria-label="Driftni yoqish yoki o‘chirish">DRIFT: ON</button>
+<div id="street"></div><div id="credits">© OpenStreetMap contributors · ODbL</div><div id="loadPane" hidden><div><strong id="loadTitle">Xarita tayyorlanmoqda</strong><p id="loadText">3D obyektlar yuklanmoqda...</p><progress id="loadProgress" max="100" value="0"></progress></div></div><div id="hint"></div>
+<button id="combatSelect" type="button" title="Q yoki 0–4 — almashtirish" aria-label="Qurolni almashtirish">Qo‘llar</button><button id="combatReload" type="button" title="R — zaryadlash" hidden>ZARYADLASH</button><div id="combatCross" aria-hidden="true"></div><div id="combatHit" hidden aria-live="polite"></div>
+<div id="mobileSpeedometer" aria-label="Spidometr">
+  <div class="gauge-face">
+    <div class="gauge-ticks" aria-hidden="true"></div>
+    <div class="gauge-needle" aria-hidden="true"></div>
+    <span class="gauge-hub" aria-hidden="true"></span>
+    <div class="gauge-reading"><span id="gaugeSpeed">0</span><small>km/h</small></div>
+  </div>
+  <div class="gauge-gear" aria-label="Avtomatik uzatma"><span id="gaugeGear">D1</span></div>
+  <span id="gaugeHealth" hidden></span>
+</div>
+<div id="moveControls"><div class="mb w" id="joy" aria-label="Harakatlanish"><div id="knob"></div></div><button class="mb c" id="bL" type="button" aria-label="Chapga">◀</button><button class="mb c" id="bR" type="button" aria-label="O‘ngga">▶</button></div>
+<div id="gearSelector" role="group" aria-label="Uzatma yo‘nalishi">
+  <button id="gearD" type="button" aria-label="D — oldinga yurish" aria-pressed="true" title="D — oldinga yurish (X — almashtirish)">D</button>
+  <button id="gearR" type="button" aria-label="R — orqaga yurish" aria-pressed="false" title="R — orqaga yurish (X — almashtirish)">R</button>
+</div>
+<div id="actionControls"><button class="mb both" id="bE" type="button">KIRISH</button><button class="mb w" id="bJump" type="button">SAKRASH</button><button id="combatFire" type="button">OTISH</button><button class="mb c" id="bHand" type="button" aria-label="Qo‘l tormozi" aria-pressed="false"><span class="handbrake-icon" aria-hidden="true">P</span><span>QO‘L</span></button><button class="mb c" id="bBr" type="button">TORMOZ</button><button class="mb c" id="bGas" type="button">GAZ</button></div>
+<div id="toast" style="position:fixed;left:50%;top:70px;transform:translateX(-50%);background:#000a;padding:6px 14px;border-radius:16px;font-size:14px;display:none;pointer-events:none"></div>
+<div id="rotateNotice" aria-label="Gorizontal rejim"><div class="rotate-symbol" aria-hidden="true">↻</div><strong>Telefonni yon tomonga buring</strong><p>Menyu va o‘yin faqat gorizontal ekranda ishlaydi. Avtomatik aylanish ishlamasa, telefonni yon tomonga buring.</p><button id="rotateRetry" type="button">GORIZONTAL REJIM</button></div>
+<script type="text/plain" id="asset-credits">
+GULISTON 5.0 — third-party asset credits
+
+Map data: © OpenStreetMap contributors.
+https://www.openstreetmap.org/copyright
+Open Database License (ODbL) 1.0:
+https://opendatacommons.org/licenses/odbl/1-0/
+The adapted database is supplied as assets/map/guliston.json.
+Guliston city administrative boundary: https://www.openstreetmap.org/relation/8310445
+Extracted from the OpenStreetMap API on 2026-12-12.
+
+Downloaded GLBs: Mint (mint.gg), public domain CC0 1.0.
+https://creativecommons.org/publicdomain/zero/1.0/
+The generic vehicle assets do not represent exact manufacturers&#x27; CAD models.
+Mint asset source pages:
+https://mint.gg/free-3d-models/black-luxury-car
+https://mint.gg/free-3d-models/black-suv
+https://mint.gg/free-3d-models/brick-bungalow-house
+https://mint.gg/free-3d-models/bus-stop-shelter
+https://mint.gg/free-3d-models/compact-boxy-minivan
+https://mint.gg/free-3d-models/cream-hatchback-car
+https://mint.gg/free-3d-models/lime-green-hatchback-car
+https://mint.gg/free-3d-models/navy-blue-sedan-car
+https://mint.gg/free-3d-models/oak-tree
+https://mint.gg/free-3d-models/orange-sedan-car
+https://mint.gg/free-3d-models/red-sedan-car
+https://mint.gg/free-3d-models/silver-crossover-suv
+https://mint.gg/free-3d-models/silver-sedan-car
+https://mint.gg/free-3d-models/small-retail-shop-building
+https://mint.gg/free-3d-models/soviet-panel-apartment-block
+https://mint.gg/free-3d-models/stucco-apartment-building
+https://mint.gg/free-3d-models/three-lamp-traffic-light
+https://mint.gg/free-3d-models/walking-pedestrian-man
+https://mint.gg/free-3d-models/walking-pedestrian-woman
+https://mint.gg/free-3d-models/wooden-park-bench
+
+Inventory props (tayoq, pistak, m416, ak47): GLB files supplied by the project owner; game-specific cosmetic transforms.
+
+Citizen models (Man, Woman, Woman Casual, Business Man): supplied by the project owner, original artwork and animations by Quaternius. Adaptation: walk/idle clips, normalized heights and smoothed shading.
+
+Existing original project assets: retained from user-supplied GTA GULISTON 4.0.
+Riverside trees: user-supplied Tree.fbx, converted to glTF and optimized with distance LOD.
+Riverside driveable models: uploaded Dodge Challenger 2015 and Nissan 180MX 1994 by Grzybek; Dodge Charger and Nissan GTR by David Sirera; Humvee by madtrollstudio; Toyota AE86 and Mazda RX-7 by IvOfficial.
+Riverside traffic: owner-uploaded GLB models — Van and Bus by Poly by Google; Pickup Truck, Sports Car and Taxi by Quaternius; Terrano by Muhammad Reyhan.
+Riverside street/park lamps: user-supplied Street.Lighting.1/2/3.fbx, original geometry with recreated materials.
+Punk character: Quaternius (as identified in supplied source).
+Review provenance and usage rights of original embedded assets before redistribution.
+
+Three.js r128 and GLTFLoader: Copyright 2010-2021 Three.js Authors, MIT.
+https://github.com/mrdoob/three.js/blob/r128/LICENSE
+
+HELSINKI PHOTOGRAMMETRY
+Source: City of Helsinki, Helsinki 3D reality mesh (2017).
+https://www.hel.fi/en/decision-making/information-on-helsinki/maps-and-geospatial-data/helsinki-3d
+Dataset: https://avoindata.suomi.fi/data/en_GB/dataset/helsingin-3d-kaupunkimalli
+Original archive:
+https://3d.hel.ninja/data/mesh/Helsinki3D-MESH_2017_OBJ_2km-250m_ZIP/Helsinki3D_2017_OBJ_672496x2.zip
+Creative Commons Attribution 4.0 International:
+https://creativecommons.org/licenses/by/4.0/
+Attribution: © City of Helsinki, Helsinki3D reality mesh 2017, CC BY 4.0.
+Changes: cropped to the original 2 km x 2 km archive extent, selected
+64 tiles at L16 and L18, transformed EPSG:3879+5773 local coordinates to
+the game&#x27;s axes, converted OBJ to GLB, atlas-resized textures, derived
+height raster and smoothing, adapted lighting and collision for gameplay.
+This adaptation is not endorsed by the City of Helsinki.
+
+Helsinki OSM navigation data: © OpenStreetMap contributors, ODbL 1.0.
+https://www.openstreetmap.org/copyright
+Adapted database included in assets/map/helsinki.json.
+
+LITE adaptation: textures resized and geometry rounded; six central sections L18 and 64 sections L16; height 5 cm quantization.
+The MIT License
+
+Copyright © 2010-2021 three.js authors
+
+Permission is hereby granted, free of charge, to any person obtaining a copy
+of this software and associated documentation files (the &quot;Software&quot;), to deal
+in the Software without restriction, including without limitation the rights
+to use, copy, modify, merge, publish, distribute, sublicense, and/or sell
+copies of the Software, and to permit persons to whom the Software is
+furnished to do so, subject to the following conditions:
+
+The above copyright notice and this permission notice shall be included in
+all copies or substantial portions of the Software.
+
+THE SOFTWARE IS PROVIDED &quot;AS IS&quot;, WITHOUT WARRANTY OF ANY KIND, EXPRESS OR
+IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,
+FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE
+AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER
+LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
+OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN
+THE SOFTWARE.
+
+</script>
+
+<script src="engine-1.js"></script>
+<script src="engine-2.js"></script>
+<script src="engine-3.js"></script>
+<script src="city/city-tint.js?v=8.0"></script>
+<script src="city/city-mustang-seals.js?v=8.0"></script>
+<script src="city/city-driver.js?v=8.0"></script>
+<script src="city/city-settings.js?v=10.5.5"></script>
+<script src="city/city-economy.js?v=10.6.0"></script>
+<script src="city/city-taxi.js?v=10.4.7"></script>
+<script src="city/city-quality.js?v=10.6.0"></script>
+<script src="city/city-home.js?v=10.5.4"></script>
+<script src="city/city-collision.js?v=10.6.0"></script>
+<script src="city/city-combat.js?v=10.6.0"></script>
+<script src="city/city-damage.js?v=10.5"></script>
+<script src="city/city-transmission.js?v=10.4.4"></script>
+<script src="city/city-speedometer.js?v=9.2"></script>
+<script src="city/city-vehicle-jump.js?v=10.1"></script>
+<script src="city/city-drift.js?v=10.5.5"></script>
+<script src="city/city-animations.js?v=10.6.0"></script>
+<script src="city/city-effects.js?v=10.5.1"></script>
+<script src="engine-4.js?v=10.6.0"></script>
+<script src="city/city-lighting.js?v=10.1"></script>
+<script src="city/city-trees.js?v=10.1"></script>
+<script src="city/city-lamps.js"></script>
+<script src="city/city-signals.js?v=7.6"></script>
+<script src="city/city-generator.js?v=10.6.0"></script>
+<script src="city/city-integration.js?v=10.5"></script>
+<script src="city/city-traffic.js?v=10.6.0"></script>
+<script src="city/city-pedestrians.js?v=10.6.0"></script>
+<script src="city/city-popup-lights.js?v=8.4"></script>
+<script src="city/city-garage.js?v=10.2.5"></script>
+<script src="city/city-police.js?v=9.8"></script>
+<script src="engine-5.js?v=10.6.1"></script>
+<script src="city/city-mobile.js?v=10.2"></script>
+<script src="city/city-menu.js?v=10.5.5"></script>
+<script>
+  // Wait for the Riverside adapter, so the single play button never launches the old map.
+  if (!window.webglUnavailable && typeof window.gulistonQA==='function') {
+    document.getElementById('go').disabled=false;
+  } else if (!window.webglUnavailable) {
+    const error=document.getElementById('menuError');
+    error.textContent='O‘yin yuklanmadi. Internetni tekshirib, sahifani yangilang.';
+    error.hidden=false;
+  }
+</script></body></html>

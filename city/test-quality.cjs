@@ -1,0 +1,26 @@
+const a=require('node:assert/strict');require('./city-quality.js');
+const Q=CityQuality;
+for(const [w,h] of [[760,360],[844,390],[390,844],[1920,1080],[2560,1440]])for(const d of [1,1.25,2,3,4])for(let i=0;i<4;i++){const r=Q.pixelRatio('auto',d,w,h,w<1000,i);a(r>=.65&&r<=d&&Number.isFinite(r));}
+const weak=Q.controller({mobile:true,memory:4,cores:8});a.equal(weak.level,0);
+const phone=Q.controller({mobile:true,memory:8,cores:8});a.equal(phone.level,1);
+a.equal(phone.sample(14),false);a.equal(phone.sample(14),true);a.equal(phone.level,0);
+for(let i=0;i<7;i++)phone.sample(58);a.equal(phone.level,1);
+for(let i=0;i<14;i++)phone.sample(59);a.equal(phone.level,3);
+a.equal(Q.pixelRatio('high',3,1280,720,true,3),3);
+a.equal(Q.pixelRatio('auto',2,1920,1080,false,3),2);
+a.equal(Q.pixelRatio('auto',3,360,800,true,0),1.55);
+a.equal(Q.pixelRatio('auto',2,800,360,true,0),1.55);
+a.equal(Q.pixelRatio('sharp',2,800,360,true,0),2);
+a.equal(Q.pixelRatio('sharp',3,800,360,true,0),Math.sqrt(1500000/288000));
+a.equal(Q.controller({mobile:true,quality:'sharp'}).level,0);
+a.equal(Q.pixelRatio('low',3,800,360,true,0),1.45);
+a.equal(Q.pixelRatio('auto',3,800,360,false,0),1);
+for(let i=0;i<18;i++)weak.sample(20);
+a.equal(weak.level,0);a.equal(weak.renderScale,.58);
+const degraded=Q.pixelRatio('auto',2,800,360,true,0,weak.renderScale);
+a(degraded>.85&&degraded<1.55);
+for(let i=0;i<40;i++)weak.sample(45);
+a.equal(weak.renderScale,1);a.equal(weak.level,0);
+const sharp=Q.controller({mobile:true,quality:'sharp'});for(let i=0;i<14;i++)sharp.sample(20);a(sharp.renderScale<.8);a(Q.pixelRatio('sharp',3,800,360,true,sharp.level,sharp.renderScale)<Q.pixelRatio('sharp',3,800,360,true,0));a.equal(sharp.level,0);
+const high=Q.controller({mobile:true,quality:'high'});for(let i=0;i<14;i++)high.sample(19);a.equal(high.level,0);a(high.renderScale<1);
+console.log('PASS adaptive profiles, weak phone, sustained promotion, 4K native buffer, stable low FPS');

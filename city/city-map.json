@@ -1,0 +1,3100 @@
+{
+  "version": 1,
+  "name": "Riverside City",
+  "units": "meters",
+  "seed": 27,
+  "bounds": [
+    -590,
+    -510,
+    590,
+    510
+  ],
+  "spawn": {
+    "x": -330,
+    "z": -99,
+    "heading": 1.5707963
+  },
+  "river": {
+    "width": 112,
+    "depth": 3.2,
+    "bankWidth": 3.4,
+    "points": [
+      [
+        -6,
+        -510
+      ],
+      [
+        8,
+        -360
+      ],
+      [
+        0,
+        -190
+      ],
+      [
+        -12,
+        0
+      ],
+      [
+        10,
+        190
+      ],
+      [
+        3,
+        350
+      ],
+      [
+        -5,
+        510
+      ]
+    ]
+  },
+  "nodes": [
+    {
+      "id": "n0_0",
+      "x": -550,
+      "z": -465
+    },
+    {
+      "id": "n0_1",
+      "x": -550,
+      "z": -285
+    },
+    {
+      "id": "n0_2",
+      "x": -550,
+      "z": -105
+    },
+    {
+      "id": "n0_3",
+      "x": -550,
+      "z": 85
+    },
+    {
+      "id": "n0_4",
+      "x": -550,
+      "z": 265
+    },
+    {
+      "id": "n0_5",
+      "x": -550,
+      "z": 465
+    },
+    {
+      "id": "n1_0",
+      "x": -405,
+      "z": -465
+    },
+    {
+      "id": "n1_1",
+      "x": -405,
+      "z": -285
+    },
+    {
+      "id": "n1_2",
+      "x": -405,
+      "z": -105
+    },
+    {
+      "id": "n1_3",
+      "x": -405,
+      "z": 85
+    },
+    {
+      "id": "n1_4",
+      "x": -405,
+      "z": 265
+    },
+    {
+      "id": "n1_5",
+      "x": -405,
+      "z": 465
+    },
+    {
+      "id": "n2_0",
+      "x": -255,
+      "z": -465
+    },
+    {
+      "id": "n2_1",
+      "x": -255,
+      "z": -285
+    },
+    {
+      "id": "n2_2",
+      "x": -255,
+      "z": -105
+    },
+    {
+      "id": "n2_3",
+      "x": -255,
+      "z": 85
+    },
+    {
+      "id": "n2_4",
+      "x": -255,
+      "z": 265
+    },
+    {
+      "id": "n2_5",
+      "x": -255,
+      "z": 465
+    },
+    {
+      "id": "n3_0",
+      "x": -110,
+      "z": -465
+    },
+    {
+      "id": "n3_1",
+      "x": -110,
+      "z": -285
+    },
+    {
+      "id": "n3_2",
+      "x": -110,
+      "z": -105
+    },
+    {
+      "id": "n3_3",
+      "x": -110,
+      "z": 85
+    },
+    {
+      "id": "n3_4",
+      "x": -110,
+      "z": 265
+    },
+    {
+      "id": "n3_5",
+      "x": -110,
+      "z": 465
+    },
+    {
+      "id": "n4_0",
+      "x": 110,
+      "z": -465
+    },
+    {
+      "id": "n4_1",
+      "x": 110,
+      "z": -285
+    },
+    {
+      "id": "n4_2",
+      "x": 110,
+      "z": -105
+    },
+    {
+      "id": "n4_3",
+      "x": 110,
+      "z": 85
+    },
+    {
+      "id": "n4_4",
+      "x": 110,
+      "z": 265
+    },
+    {
+      "id": "n4_5",
+      "x": 110,
+      "z": 465
+    },
+    {
+      "id": "n5_0",
+      "x": 255,
+      "z": -465
+    },
+    {
+      "id": "n5_1",
+      "x": 255,
+      "z": -285
+    },
+    {
+      "id": "n5_2",
+      "x": 255,
+      "z": -105
+    },
+    {
+      "id": "n5_3",
+      "x": 255,
+      "z": 85
+    },
+    {
+      "id": "n5_4",
+      "x": 255,
+      "z": 265
+    },
+    {
+      "id": "n5_5",
+      "x": 255,
+      "z": 465
+    },
+    {
+      "id": "n6_0",
+      "x": 405,
+      "z": -465
+    },
+    {
+      "id": "n6_1",
+      "x": 405,
+      "z": -285
+    },
+    {
+      "id": "n6_2",
+      "x": 405,
+      "z": -105
+    },
+    {
+      "id": "n6_3",
+      "x": 405,
+      "z": 85
+    },
+    {
+      "id": "n6_4",
+      "x": 405,
+      "z": 265
+    },
+    {
+      "id": "n6_5",
+      "x": 405,
+      "z": 465
+    },
+    {
+      "id": "n7_0",
+      "x": 550,
+      "z": -465
+    },
+    {
+      "id": "n7_1",
+      "x": 550,
+      "z": -285
+    },
+    {
+      "id": "n7_2",
+      "x": 550,
+      "z": -105
+    },
+    {
+      "id": "n7_3",
+      "x": 550,
+      "z": 85
+    },
+    {
+      "id": "n7_4",
+      "x": 550,
+      "z": 265
+    },
+    {
+      "id": "n7_5",
+      "x": 550,
+      "z": 465
+    }
+  ],
+  "roads": [
+    {
+      "id": "r0_0_0_1",
+      "from": "n0_0",
+      "to": "n0_1",
+      "width": 20,
+      "lanes": 4,
+      "name": "G‘arbiy halqa"
+    },
+    {
+      "id": "r0_1_0_2",
+      "from": "n0_1",
+      "to": "n0_2",
+      "width": 20,
+      "lanes": 4,
+      "name": "G‘arbiy halqa"
+    },
+    {
+      "id": "r0_2_0_3",
+      "from": "n0_2",
+      "to": "n0_3",
+      "width": 20,
+      "lanes": 4,
+      "name": "G‘arbiy halqa"
+    },
+    {
+      "id": "r0_3_0_4",
+      "from": "n0_3",
+      "to": "n0_4",
+      "width": 20,
+      "lanes": 4,
+      "name": "G‘arbiy halqa"
+    },
+    {
+      "id": "r0_4_0_5",
+      "from": "n0_4",
+      "to": "n0_5",
+      "width": 20,
+      "lanes": 4,
+      "name": "G‘arbiy halqa"
+    },
+    {
+      "id": "r1_0_1_1",
+      "from": "n1_0",
+      "to": "n1_1",
+      "width": 14,
+      "lanes": 2,
+      "name": "Bog‘ ko‘chasi"
+    },
+    {
+      "id": "r1_1_1_2",
+      "from": "n1_1",
+      "to": "n1_2",
+      "width": 14,
+      "lanes": 2,
+      "name": "Bog‘ ko‘chasi"
+    },
+    {
+      "id": "r1_2_1_3",
+      "from": "n1_2",
+      "to": "n1_3",
+      "width": 14,
+      "lanes": 2,
+      "name": "Bog‘ ko‘chasi"
+    },
+    {
+      "id": "r1_3_1_4",
+      "from": "n1_3",
+      "to": "n1_4",
+      "width": 14,
+      "lanes": 2,
+      "name": "Bog‘ ko‘chasi"
+    },
+    {
+      "id": "r1_4_1_5",
+      "from": "n1_4",
+      "to": "n1_5",
+      "width": 14,
+      "lanes": 2,
+      "name": "Bog‘ ko‘chasi"
+    },
+    {
+      "id": "r2_0_2_1",
+      "from": "n2_0",
+      "to": "n2_1",
+      "width": 14,
+      "lanes": 2,
+      "name": "Navbahor ko‘chasi"
+    },
+    {
+      "id": "r2_1_2_2",
+      "from": "n2_1",
+      "to": "n2_2",
+      "width": 14,
+      "lanes": 2,
+      "name": "Navbahor ko‘chasi"
+    },
+    {
+      "id": "r2_2_2_3",
+      "from": "n2_2",
+      "to": "n2_3",
+      "width": 14,
+      "lanes": 2,
+      "name": "Navbahor ko‘chasi"
+    },
+    {
+      "id": "r2_3_2_4",
+      "from": "n2_3",
+      "to": "n2_4",
+      "width": 14,
+      "lanes": 2,
+      "name": "Navbahor ko‘chasi"
+    },
+    {
+      "id": "r2_4_2_5",
+      "from": "n2_4",
+      "to": "n2_5",
+      "width": 14,
+      "lanes": 2,
+      "name": "Navbahor ko‘chasi"
+    },
+    {
+      "id": "r3_0_3_1",
+      "from": "n3_0",
+      "to": "n3_1",
+      "width": 20,
+      "lanes": 4,
+      "name": "G‘arbiy sohil"
+    },
+    {
+      "id": "r3_1_3_2",
+      "from": "n3_1",
+      "to": "n3_2",
+      "width": 20,
+      "lanes": 4,
+      "name": "G‘arbiy sohil"
+    },
+    {
+      "id": "r3_2_3_3",
+      "from": "n3_2",
+      "to": "n3_3",
+      "width": 20,
+      "lanes": 4,
+      "name": "G‘arbiy sohil"
+    },
+    {
+      "id": "r3_3_3_4",
+      "from": "n3_3",
+      "to": "n3_4",
+      "width": 20,
+      "lanes": 4,
+      "name": "G‘arbiy sohil"
+    },
+    {
+      "id": "r3_4_3_5",
+      "from": "n3_4",
+      "to": "n3_5",
+      "width": 20,
+      "lanes": 4,
+      "name": "G‘arbiy sohil"
+    },
+    {
+      "id": "r4_0_4_1",
+      "from": "n4_0",
+      "to": "n4_1",
+      "width": 20,
+      "lanes": 4,
+      "name": "Sharqiy sohil"
+    },
+    {
+      "id": "r4_1_4_2",
+      "from": "n4_1",
+      "to": "n4_2",
+      "width": 20,
+      "lanes": 4,
+      "name": "Sharqiy sohil"
+    },
+    {
+      "id": "r4_2_4_3",
+      "from": "n4_2",
+      "to": "n4_3",
+      "width": 20,
+      "lanes": 4,
+      "name": "Sharqiy sohil"
+    },
+    {
+      "id": "r4_3_4_4",
+      "from": "n4_3",
+      "to": "n4_4",
+      "width": 20,
+      "lanes": 4,
+      "name": "Sharqiy sohil"
+    },
+    {
+      "id": "r4_4_4_5",
+      "from": "n4_4",
+      "to": "n4_5",
+      "width": 20,
+      "lanes": 4,
+      "name": "Sharqiy sohil"
+    },
+    {
+      "id": "r5_0_5_1",
+      "from": "n5_0",
+      "to": "n5_1",
+      "width": 14,
+      "lanes": 2,
+      "name": "Markaziy xiyobon"
+    },
+    {
+      "id": "r5_1_5_2",
+      "from": "n5_1",
+      "to": "n5_2",
+      "width": 14,
+      "lanes": 2,
+      "name": "Markaziy xiyobon"
+    },
+    {
+      "id": "r5_2_5_3",
+      "from": "n5_2",
+      "to": "n5_3",
+      "width": 14,
+      "lanes": 2,
+      "name": "Markaziy xiyobon"
+    },
+    {
+      "id": "r5_3_5_4",
+      "from": "n5_3",
+      "to": "n5_4",
+      "width": 14,
+      "lanes": 2,
+      "name": "Markaziy xiyobon"
+    },
+    {
+      "id": "r5_4_5_5",
+      "from": "n5_4",
+      "to": "n5_5",
+      "width": 14,
+      "lanes": 2,
+      "name": "Markaziy xiyobon"
+    },
+    {
+      "id": "r6_0_6_1",
+      "from": "n6_0",
+      "to": "n6_1",
+      "width": 14,
+      "lanes": 2,
+      "name": "Zarafshon ko‘chasi"
+    },
+    {
+      "id": "r6_1_6_2",
+      "from": "n6_1",
+      "to": "n6_2",
+      "width": 14,
+      "lanes": 2,
+      "name": "Zarafshon ko‘chasi"
+    },
+    {
+      "id": "r6_2_6_3",
+      "from": "n6_2",
+      "to": "n6_3",
+      "width": 14,
+      "lanes": 2,
+      "name": "Zarafshon ko‘chasi"
+    },
+    {
+      "id": "r6_3_6_4",
+      "from": "n6_3",
+      "to": "n6_4",
+      "width": 14,
+      "lanes": 2,
+      "name": "Zarafshon ko‘chasi"
+    },
+    {
+      "id": "r6_4_6_5",
+      "from": "n6_4",
+      "to": "n6_5",
+      "width": 14,
+      "lanes": 2,
+      "name": "Zarafshon ko‘chasi"
+    },
+    {
+      "id": "r7_0_7_1",
+      "from": "n7_0",
+      "to": "n7_1",
+      "width": 20,
+      "lanes": 4,
+      "name": "Sharqiy halqa"
+    },
+    {
+      "id": "r7_1_7_2",
+      "from": "n7_1",
+      "to": "n7_2",
+      "width": 20,
+      "lanes": 4,
+      "name": "Sharqiy halqa"
+    },
+    {
+      "id": "r7_2_7_3",
+      "from": "n7_2",
+      "to": "n7_3",
+      "width": 20,
+      "lanes": 4,
+      "name": "Sharqiy halqa"
+    },
+    {
+      "id": "r7_3_7_4",
+      "from": "n7_3",
+      "to": "n7_4",
+      "width": 20,
+      "lanes": 4,
+      "name": "Sharqiy halqa"
+    },
+    {
+      "id": "r7_4_7_5",
+      "from": "n7_4",
+      "to": "n7_5",
+      "width": 20,
+      "lanes": 4,
+      "name": "Sharqiy halqa"
+    },
+    {
+      "id": "r0_0_1_0",
+      "from": "n0_0",
+      "to": "n1_0",
+      "width": 16,
+      "lanes": 2,
+      "name": "Shimoliy ko‘cha"
+    },
+    {
+      "id": "r1_0_2_0",
+      "from": "n1_0",
+      "to": "n2_0",
+      "width": 16,
+      "lanes": 2,
+      "name": "Shimoliy ko‘cha"
+    },
+    {
+      "id": "r2_0_3_0",
+      "from": "n2_0",
+      "to": "n3_0",
+      "width": 16,
+      "lanes": 2,
+      "name": "Shimoliy ko‘cha"
+    },
+    {
+      "id": "r4_0_5_0",
+      "from": "n4_0",
+      "to": "n5_0",
+      "width": 16,
+      "lanes": 2,
+      "name": "Shimoliy ko‘cha"
+    },
+    {
+      "id": "r5_0_6_0",
+      "from": "n5_0",
+      "to": "n6_0",
+      "width": 16,
+      "lanes": 2,
+      "name": "Shimoliy ko‘cha"
+    },
+    {
+      "id": "r6_0_7_0",
+      "from": "n6_0",
+      "to": "n7_0",
+      "width": 16,
+      "lanes": 2,
+      "name": "Shimoliy ko‘cha"
+    },
+    {
+      "id": "r0_1_1_1",
+      "from": "n0_1",
+      "to": "n1_1",
+      "width": 22,
+      "lanes": 4,
+      "name": "Istiqlol shohko‘chasi"
+    },
+    {
+      "id": "r1_1_2_1",
+      "from": "n1_1",
+      "to": "n2_1",
+      "width": 22,
+      "lanes": 4,
+      "name": "Istiqlol shohko‘chasi"
+    },
+    {
+      "id": "r2_1_3_1",
+      "from": "n2_1",
+      "to": "n3_1",
+      "width": 22,
+      "lanes": 4,
+      "name": "Istiqlol shohko‘chasi"
+    },
+    {
+      "id": "r3_1_4_1",
+      "from": "n3_1",
+      "to": "n4_1",
+      "width": 22,
+      "lanes": 4,
+      "name": "Istiqlol ko‘prigi",
+      "bridge": {
+        "height": 5.2,
+        "ramp": 47
+      }
+    },
+    {
+      "id": "r4_1_5_1",
+      "from": "n4_1",
+      "to": "n5_1",
+      "width": 22,
+      "lanes": 4,
+      "name": "Istiqlol shohko‘chasi"
+    },
+    {
+      "id": "r5_1_6_1",
+      "from": "n5_1",
+      "to": "n6_1",
+      "width": 22,
+      "lanes": 4,
+      "name": "Istiqlol shohko‘chasi"
+    },
+    {
+      "id": "r6_1_7_1",
+      "from": "n6_1",
+      "to": "n7_1",
+      "width": 22,
+      "lanes": 4,
+      "name": "Istiqlol shohko‘chasi"
+    },
+    {
+      "id": "r0_2_1_2",
+      "from": "n0_2",
+      "to": "n1_2",
+      "width": 16,
+      "lanes": 2,
+      "name": "Mustaqillik ko‘chasi"
+    },
+    {
+      "id": "r1_2_2_2",
+      "from": "n1_2",
+      "to": "n2_2",
+      "width": 16,
+      "lanes": 2,
+      "name": "Mustaqillik ko‘chasi"
+    },
+    {
+      "id": "r2_2_3_2",
+      "from": "n2_2",
+      "to": "n3_2",
+      "width": 16,
+      "lanes": 2,
+      "name": "Mustaqillik ko‘chasi"
+    },
+    {
+      "id": "r4_2_5_2",
+      "from": "n4_2",
+      "to": "n5_2",
+      "width": 16,
+      "lanes": 2,
+      "name": "Mustaqillik ko‘chasi"
+    },
+    {
+      "id": "r5_2_6_2",
+      "from": "n5_2",
+      "to": "n6_2",
+      "width": 16,
+      "lanes": 2,
+      "name": "Mustaqillik ko‘chasi"
+    },
+    {
+      "id": "r6_2_7_2",
+      "from": "n6_2",
+      "to": "n7_2",
+      "width": 16,
+      "lanes": 2,
+      "name": "Mustaqillik ko‘chasi"
+    },
+    {
+      "id": "r0_3_1_3",
+      "from": "n0_3",
+      "to": "n1_3",
+      "width": 22,
+      "lanes": 4,
+      "name": "Amir Temur xiyoboni"
+    },
+    {
+      "id": "r1_3_2_3",
+      "from": "n1_3",
+      "to": "n2_3",
+      "width": 22,
+      "lanes": 4,
+      "name": "Amir Temur xiyoboni"
+    },
+    {
+      "id": "r2_3_3_3",
+      "from": "n2_3",
+      "to": "n3_3",
+      "width": 22,
+      "lanes": 4,
+      "name": "Amir Temur xiyoboni"
+    },
+    {
+      "id": "r3_3_4_3",
+      "from": "n3_3",
+      "to": "n4_3",
+      "width": 22,
+      "lanes": 4,
+      "name": "Markaziy ko‘prik",
+      "bridge": {
+        "height": 5.2,
+        "ramp": 47
+      }
+    },
+    {
+      "id": "r4_3_5_3",
+      "from": "n4_3",
+      "to": "n5_3",
+      "width": 22,
+      "lanes": 4,
+      "name": "Amir Temur xiyoboni"
+    },
+    {
+      "id": "r5_3_6_3",
+      "from": "n5_3",
+      "to": "n6_3",
+      "width": 22,
+      "lanes": 4,
+      "name": "Amir Temur xiyoboni"
+    },
+    {
+      "id": "r6_3_7_3",
+      "from": "n6_3",
+      "to": "n7_3",
+      "width": 22,
+      "lanes": 4,
+      "name": "Amir Temur xiyoboni"
+    },
+    {
+      "id": "r0_4_1_4",
+      "from": "n0_4",
+      "to": "n1_4",
+      "width": 16,
+      "lanes": 2,
+      "name": "Yangi hayot ko‘chasi"
+    },
+    {
+      "id": "r1_4_2_4",
+      "from": "n1_4",
+      "to": "n2_4",
+      "width": 16,
+      "lanes": 2,
+      "name": "Yangi hayot ko‘chasi"
+    },
+    {
+      "id": "r2_4_3_4",
+      "from": "n2_4",
+      "to": "n3_4",
+      "width": 16,
+      "lanes": 2,
+      "name": "Yangi hayot ko‘chasi"
+    },
+    {
+      "id": "r4_4_5_4",
+      "from": "n4_4",
+      "to": "n5_4",
+      "width": 16,
+      "lanes": 2,
+      "name": "Yangi hayot ko‘chasi"
+    },
+    {
+      "id": "r5_4_6_4",
+      "from": "n5_4",
+      "to": "n6_4",
+      "width": 16,
+      "lanes": 2,
+      "name": "Yangi hayot ko‘chasi"
+    },
+    {
+      "id": "r6_4_7_4",
+      "from": "n6_4",
+      "to": "n7_4",
+      "width": 16,
+      "lanes": 2,
+      "name": "Yangi hayot ko‘chasi"
+    },
+    {
+      "id": "r0_5_1_5",
+      "from": "n0_5",
+      "to": "n1_5",
+      "width": 22,
+      "lanes": 4,
+      "name": "Janubiy ko‘cha"
+    },
+    {
+      "id": "r1_5_2_5",
+      "from": "n1_5",
+      "to": "n2_5",
+      "width": 22,
+      "lanes": 4,
+      "name": "Janubiy ko‘cha"
+    },
+    {
+      "id": "r2_5_3_5",
+      "from": "n2_5",
+      "to": "n3_5",
+      "width": 22,
+      "lanes": 4,
+      "name": "Janubiy ko‘cha"
+    },
+    {
+      "id": "r3_5_4_5",
+      "from": "n3_5",
+      "to": "n4_5",
+      "width": 22,
+      "lanes": 4,
+      "name": "Janubiy ko‘prik",
+      "bridge": {
+        "height": 5.2,
+        "ramp": 47
+      }
+    },
+    {
+      "id": "r4_5_5_5",
+      "from": "n4_5",
+      "to": "n5_5",
+      "width": 22,
+      "lanes": 4,
+      "name": "Janubiy ko‘cha"
+    },
+    {
+      "id": "r5_5_6_5",
+      "from": "n5_5",
+      "to": "n6_5",
+      "width": 22,
+      "lanes": 4,
+      "name": "Janubiy ko‘cha"
+    },
+    {
+      "id": "r6_5_7_5",
+      "from": "n6_5",
+      "to": "n7_5",
+      "width": 22,
+      "lanes": 4,
+      "name": "Janubiy ko‘cha"
+    }
+  ],
+  "buildings": [
+    {
+      "id": "b001",
+      "x": -515.8,
+      "z": -425.0,
+      "width": 24,
+      "depth": 16,
+      "height": 7,
+      "type": "shop",
+      "color": "#d9e1e4"
+    },
+    {
+      "id": "b002",
+      "x": -515.8,
+      "z": -375.0,
+      "width": 24,
+      "depth": 18,
+      "height": 18,
+      "type": "apartment",
+      "color": "#d9e1e4"
+    },
+    {
+      "id": "b003",
+      "x": -515.8,
+      "z": -325.0,
+      "width": 24,
+      "depth": 16,
+      "height": 9,
+      "type": "shop",
+      "color": "#d9e1e4"
+    },
+    {
+      "id": "b004",
+      "x": -477.5,
+      "z": -425.0,
+      "width": 24,
+      "depth": 18,
+      "height": 27,
+      "type": "apartment",
+      "color": "#f2efea"
+    },
+    {
+      "id": "b005",
+      "x": -477.5,
+      "z": -325.0,
+      "width": 24,
+      "depth": 18,
+      "height": 18,
+      "type": "apartment",
+      "color": "#f3e7d8"
+    },
+    {
+      "id": "b006",
+      "x": -439.2,
+      "z": -425.0,
+      "width": 24,
+      "depth": 16,
+      "height": 7,
+      "type": "shop",
+      "color": "#f3e7d8"
+    },
+    {
+      "id": "b007",
+      "x": -439.2,
+      "z": -375.0,
+      "width": 13,
+      "depth": 11,
+      "height": 7,
+      "type": "house",
+      "color": "#f3e7d8"
+    },
+    {
+      "id": "b008",
+      "x": -439.2,
+      "z": -325.0,
+      "width": 28,
+      "depth": 22,
+      "height": 39,
+      "type": "office",
+      "color": "#f3e7d8"
+    },
+    {
+      "id": "b009",
+      "x": -515.8,
+      "z": -245.0,
+      "width": 28,
+      "depth": 22,
+      "height": 36,
+      "type": "apartment",
+      "color": "#d9e1e4"
+    },
+    {
+      "id": "b010",
+      "x": -515.8,
+      "z": -195.0,
+      "width": 13,
+      "depth": 11,
+      "height": 7,
+      "type": "house",
+      "color": "#f2efea"
+    },
+    {
+      "id": "b011",
+      "x": -515.8,
+      "z": -145.0,
+      "width": 24,
+      "depth": 18,
+      "height": 27,
+      "type": "apartment",
+      "color": "#d9e1e4"
+    },
+    {
+      "id": "b012",
+      "x": -477.5,
+      "z": -245.0,
+      "width": 28,
+      "depth": 22,
+      "height": 39,
+      "type": "office",
+      "color": "#ffffff"
+    },
+    {
+      "id": "b013",
+      "x": -477.5,
+      "z": -145.0,
+      "width": 28,
+      "depth": 22,
+      "height": 36,
+      "type": "apartment",
+      "color": "#f2efea"
+    },
+    {
+      "id": "b014",
+      "x": -439.2,
+      "z": -245.0,
+      "width": 24,
+      "depth": 18,
+      "height": 18,
+      "type": "apartment",
+      "color": "#f2efea"
+    },
+    {
+      "id": "b015",
+      "x": -439.2,
+      "z": -195.0,
+      "width": 28,
+      "depth": 22,
+      "height": 72,
+      "type": "office",
+      "color": "#ffffff"
+    },
+    {
+      "id": "b016",
+      "x": -439.2,
+      "z": -145.0,
+      "width": 24,
+      "depth": 18,
+      "height": 18,
+      "type": "apartment",
+      "color": "#d9e1e4"
+    },
+    {
+      "id": "b017",
+      "x": -515.8,
+      "z": 125.0,
+      "width": 24,
+      "depth": 16,
+      "height": 9,
+      "type": "shop",
+      "color": "#ffffff"
+    },
+    {
+      "id": "b018",
+      "x": -515.8,
+      "z": 175.0,
+      "width": 24,
+      "depth": 18,
+      "height": 27,
+      "type": "apartment",
+      "color": "#f3e7d8"
+    },
+    {
+      "id": "b019",
+      "x": -515.8,
+      "z": 225.0,
+      "width": 24,
+      "depth": 18,
+      "height": 27,
+      "type": "apartment",
+      "color": "#f2efea"
+    },
+    {
+      "id": "b020",
+      "x": -477.5,
+      "z": 125.0,
+      "width": 13,
+      "depth": 11,
+      "height": 7,
+      "type": "house",
+      "color": "#f3e7d8"
+    },
+    {
+      "id": "b021",
+      "x": -477.5,
+      "z": 225.0,
+      "width": 28,
+      "depth": 22,
+      "height": 36,
+      "type": "apartment",
+      "color": "#ffffff"
+    },
+    {
+      "id": "b022",
+      "x": -439.2,
+      "z": 125.0,
+      "width": 13,
+      "depth": 11,
+      "height": 7,
+      "type": "house",
+      "color": "#f2efea"
+    },
+    {
+      "id": "b023",
+      "x": -439.2,
+      "z": 175.0,
+      "width": 13,
+      "depth": 11,
+      "height": 9,
+      "type": "house",
+      "color": "#ffffff"
+    },
+    {
+      "id": "b024",
+      "x": -439.2,
+      "z": 225.0,
+      "width": 24,
+      "depth": 18,
+      "height": 18,
+      "type": "apartment",
+      "color": "#f3e7d8"
+    },
+    {
+      "id": "b025",
+      "x": -515.8,
+      "z": 308.3,
+      "width": 33.3,
+      "depth": 30,
+      "height": 11,
+      "type": "warehouse",
+      "color": "#d9e1e4"
+    },
+    {
+      "id": "b026",
+      "x": -515.8,
+      "z": 365.0,
+      "width": 33.3,
+      "depth": 30,
+      "height": 11,
+      "type": "warehouse",
+      "color": "#d9e1e4"
+    },
+    {
+      "id": "b027",
+      "x": -515.8,
+      "z": 421.7,
+      "width": 24,
+      "depth": 16,
+      "height": 9,
+      "type": "shop",
+      "color": "#ffffff"
+    },
+    {
+      "id": "b028",
+      "x": -477.5,
+      "z": 308.3,
+      "width": 24,
+      "depth": 16,
+      "height": 9,
+      "type": "shop",
+      "color": "#f2efea"
+    },
+    {
+      "id": "b029",
+      "x": -477.5,
+      "z": 421.7,
+      "width": 13,
+      "depth": 11,
+      "height": 9,
+      "type": "house",
+      "color": "#ffffff"
+    },
+    {
+      "id": "b030",
+      "x": -439.2,
+      "z": 308.3,
+      "width": 33.3,
+      "depth": 30,
+      "height": 11,
+      "type": "warehouse",
+      "color": "#d9e1e4"
+    },
+    {
+      "id": "b031",
+      "x": -439.2,
+      "z": 365.0,
+      "width": 24,
+      "depth": 16,
+      "height": 9,
+      "type": "shop",
+      "color": "#ffffff"
+    },
+    {
+      "id": "b032",
+      "x": -439.2,
+      "z": 421.7,
+      "width": 33.3,
+      "depth": 30,
+      "height": 11,
+      "type": "warehouse",
+      "color": "#f3e7d8"
+    },
+    {
+      "id": "b033",
+      "x": -370.0,
+      "z": -425.0,
+      "width": 24,
+      "depth": 16,
+      "height": 7,
+      "type": "shop",
+      "color": "#f2efea"
+    },
+    {
+      "id": "b034",
+      "x": -370.0,
+      "z": -375.0,
+      "width": 24,
+      "depth": 16,
+      "height": 9,
+      "type": "shop",
+      "color": "#ffffff"
+    },
+    {
+      "id": "b035",
+      "x": -370.0,
+      "z": -325.0,
+      "width": 24,
+      "depth": 18,
+      "height": 18,
+      "type": "apartment",
+      "color": "#f3e7d8"
+    },
+    {
+      "id": "b036",
+      "x": -330.0,
+      "z": -425.0,
+      "width": 25,
+      "depth": 18,
+      "height": 15,
+      "type": "historic",
+      "color": "#f3e7d8"
+    },
+    {
+      "id": "b037",
+      "x": -330.0,
+      "z": -325.0,
+      "width": 24,
+      "depth": 16,
+      "height": 7,
+      "type": "shop",
+      "color": "#d9e1e4"
+    },
+    {
+      "id": "b038",
+      "x": -290.0,
+      "z": -425.0,
+      "width": 13,
+      "depth": 11,
+      "height": 7,
+      "type": "house",
+      "color": "#f2efea"
+    },
+    {
+      "id": "b039",
+      "x": -290.0,
+      "z": -375.0,
+      "width": 25,
+      "depth": 18,
+      "height": 12,
+      "type": "historic",
+      "color": "#d9e1e4"
+    },
+    {
+      "id": "b040",
+      "x": -290.0,
+      "z": -325.0,
+      "width": 25,
+      "depth": 18,
+      "height": 15,
+      "type": "historic",
+      "color": "#f3e7d8"
+    },
+    {
+      "id": "b041",
+      "x": -370.0,
+      "z": -245.0,
+      "width": 25,
+      "depth": 18,
+      "height": 15,
+      "type": "historic",
+      "color": "#d9e1e4"
+    },
+    {
+      "id": "b042",
+      "x": -370.0,
+      "z": -195.0,
+      "width": 25,
+      "depth": 18,
+      "height": 15,
+      "type": "historic",
+      "color": "#f2efea"
+    },
+    {
+      "id": "b043",
+      "x": -370.0,
+      "z": -145.0,
+      "width": 25,
+      "depth": 18,
+      "height": 15,
+      "type": "historic",
+      "color": "#f2efea"
+    },
+    {
+      "id": "b044",
+      "x": -330.0,
+      "z": -245.0,
+      "width": 24,
+      "depth": 16,
+      "height": 9,
+      "type": "shop",
+      "color": "#d9e1e4"
+    },
+    {
+      "id": "b045",
+      "x": -330.0,
+      "z": -145.0,
+      "width": 28,
+      "depth": 22,
+      "height": 36,
+      "type": "apartment",
+      "color": "#f2efea"
+    },
+    {
+      "id": "b046",
+      "x": -290.0,
+      "z": -245.0,
+      "width": 24,
+      "depth": 18,
+      "height": 27,
+      "type": "apartment",
+      "color": "#ffffff"
+    },
+    {
+      "id": "b047",
+      "x": -290.0,
+      "z": -195.0,
+      "width": 24,
+      "depth": 16,
+      "height": 7,
+      "type": "shop",
+      "color": "#f3e7d8"
+    },
+    {
+      "id": "b048",
+      "x": -290.0,
+      "z": -145.0,
+      "width": 28,
+      "depth": 22,
+      "height": 36,
+      "type": "apartment",
+      "color": "#ffffff"
+    },
+    {
+      "id": "b049",
+      "x": -370.0,
+      "z": -63.3,
+      "width": 25,
+      "depth": 18,
+      "height": 15,
+      "type": "historic",
+      "color": "#d9e1e4"
+    },
+    {
+      "id": "b050",
+      "x": -370.0,
+      "z": -10.0,
+      "width": 25,
+      "depth": 18,
+      "height": 12,
+      "type": "historic",
+      "color": "#f3e7d8"
+    },
+    {
+      "id": "b051",
+      "x": -370.0,
+      "z": 43.3,
+      "width": 24,
+      "depth": 16,
+      "height": 9,
+      "type": "shop",
+      "color": "#f2efea"
+    },
+    {
+      "id": "b052",
+      "x": -330.0,
+      "z": -63.3,
+      "width": 25,
+      "depth": 18,
+      "height": 12,
+      "type": "historic",
+      "color": "#f2efea"
+    },
+    {
+      "id": "b053",
+      "x": -330.0,
+      "z": 43.3,
+      "width": 13,
+      "depth": 11,
+      "height": 7,
+      "type": "house",
+      "color": "#f3e7d8"
+    },
+    {
+      "id": "b054",
+      "x": -290.0,
+      "z": -63.3,
+      "width": 24,
+      "depth": 18,
+      "height": 18,
+      "type": "apartment",
+      "color": "#d9e1e4"
+    },
+    {
+      "id": "b055",
+      "x": -290.0,
+      "z": -10.0,
+      "width": 13,
+      "depth": 11,
+      "height": 7,
+      "type": "house",
+      "color": "#ffffff"
+    },
+    {
+      "id": "b056",
+      "x": -290.0,
+      "z": 43.3,
+      "width": 28,
+      "depth": 22,
+      "height": 36,
+      "type": "apartment",
+      "color": "#f3e7d8"
+    },
+    {
+      "id": "b057",
+      "x": -370.0,
+      "z": 125.0,
+      "width": 28,
+      "depth": 22,
+      "height": 36,
+      "type": "apartment",
+      "color": "#f2efea"
+    },
+    {
+      "id": "b058",
+      "x": -370.0,
+      "z": 175.0,
+      "width": 24,
+      "depth": 18,
+      "height": 18,
+      "type": "apartment",
+      "color": "#f2efea"
+    },
+    {
+      "id": "b059",
+      "x": -370.0,
+      "z": 225.0,
+      "width": 25,
+      "depth": 18,
+      "height": 12,
+      "type": "historic",
+      "color": "#f2efea"
+    },
+    {
+      "id": "b060",
+      "x": -330.0,
+      "z": 125.0,
+      "width": 24,
+      "depth": 18,
+      "height": 27,
+      "type": "apartment",
+      "color": "#f3e7d8"
+    },
+    {
+      "id": "b061",
+      "x": -330.0,
+      "z": 225.0,
+      "width": 25,
+      "depth": 18,
+      "height": 12,
+      "type": "historic",
+      "color": "#ffffff"
+    },
+    {
+      "id": "b062",
+      "x": -290.0,
+      "z": 125.0,
+      "width": 28,
+      "depth": 22,
+      "height": 36,
+      "type": "apartment",
+      "color": "#ffffff"
+    },
+    {
+      "id": "b063",
+      "x": -290.0,
+      "z": 175.0,
+      "width": 28,
+      "depth": 22,
+      "height": 36,
+      "type": "apartment",
+      "color": "#f2efea"
+    },
+    {
+      "id": "b064",
+      "x": -290.0,
+      "z": 225.0,
+      "width": 25,
+      "depth": 18,
+      "height": 15,
+      "type": "historic",
+      "color": "#ffffff"
+    },
+    {
+      "id": "b065",
+      "x": -370.0,
+      "z": 308.3,
+      "width": 28,
+      "depth": 22,
+      "height": 36,
+      "type": "apartment",
+      "color": "#f2efea"
+    },
+    {
+      "id": "b066",
+      "x": -370.0,
+      "z": 365.0,
+      "width": 25,
+      "depth": 18,
+      "height": 15,
+      "type": "historic",
+      "color": "#d9e1e4"
+    },
+    {
+      "id": "b067",
+      "x": -370.0,
+      "z": 421.7,
+      "width": 28,
+      "depth": 22,
+      "height": 36,
+      "type": "apartment",
+      "color": "#f3e7d8"
+    },
+    {
+      "id": "b068",
+      "x": -330.0,
+      "z": 308.3,
+      "width": 24,
+      "depth": 16,
+      "height": 7,
+      "type": "shop",
+      "color": "#f3e7d8"
+    },
+    {
+      "id": "b069",
+      "x": -330.0,
+      "z": 421.7,
+      "width": 25,
+      "depth": 18,
+      "height": 15,
+      "type": "historic",
+      "color": "#d9e1e4"
+    },
+    {
+      "id": "b070",
+      "x": -290.0,
+      "z": 308.3,
+      "width": 24,
+      "depth": 16,
+      "height": 7,
+      "type": "shop",
+      "color": "#f2efea"
+    },
+    {
+      "id": "b071",
+      "x": -290.0,
+      "z": 365.0,
+      "width": 13,
+      "depth": 11,
+      "height": 7,
+      "type": "house",
+      "color": "#f2efea"
+    },
+    {
+      "id": "b072",
+      "x": -290.0,
+      "z": 421.7,
+      "width": 24,
+      "depth": 16,
+      "height": 7,
+      "type": "shop",
+      "color": "#d9e1e4"
+    },
+    {
+      "id": "b073",
+      "x": -220.8,
+      "z": -425.0,
+      "width": 24,
+      "depth": 16,
+      "height": 7,
+      "type": "shop",
+      "color": "#f2efea"
+    },
+    {
+      "id": "b074",
+      "x": -220.8,
+      "z": -375.0,
+      "width": 24,
+      "depth": 16,
+      "height": 9,
+      "type": "shop",
+      "color": "#d9e1e4"
+    },
+    {
+      "id": "b075",
+      "x": -220.8,
+      "z": -325.0,
+      "width": 24,
+      "depth": 18,
+      "height": 18,
+      "type": "apartment",
+      "color": "#f2efea"
+    },
+    {
+      "id": "b076",
+      "x": -182.5,
+      "z": -425.0,
+      "width": 25,
+      "depth": 18,
+      "height": 15,
+      "type": "historic",
+      "color": "#ffffff"
+    },
+    {
+      "id": "b077",
+      "x": -182.5,
+      "z": -325.0,
+      "width": 24,
+      "depth": 16,
+      "height": 9,
+      "type": "shop",
+      "color": "#f2efea"
+    },
+    {
+      "id": "b078",
+      "x": -144.2,
+      "z": -425.0,
+      "width": 24,
+      "depth": 16,
+      "height": 7,
+      "type": "shop",
+      "color": "#ffffff"
+    },
+    {
+      "id": "b079",
+      "x": -144.2,
+      "z": -375.0,
+      "width": 25,
+      "depth": 18,
+      "height": 12,
+      "type": "historic",
+      "color": "#d9e1e4"
+    },
+    {
+      "id": "b080",
+      "x": -144.2,
+      "z": -325.0,
+      "width": 28,
+      "depth": 22,
+      "height": 36,
+      "type": "apartment",
+      "color": "#f3e7d8"
+    },
+    {
+      "id": "b081",
+      "x": -220.8,
+      "z": -245.0,
+      "width": 13,
+      "depth": 11,
+      "height": 9,
+      "type": "house",
+      "color": "#d9e1e4"
+    },
+    {
+      "id": "b082",
+      "x": -220.8,
+      "z": -195.0,
+      "width": 24,
+      "depth": 18,
+      "height": 18,
+      "type": "apartment",
+      "color": "#ffffff"
+    },
+    {
+      "id": "b083",
+      "x": -220.8,
+      "z": -145.0,
+      "width": 24,
+      "depth": 16,
+      "height": 7,
+      "type": "shop",
+      "color": "#ffffff"
+    },
+    {
+      "id": "b084",
+      "x": -182.5,
+      "z": -245.0,
+      "width": 24,
+      "depth": 16,
+      "height": 9,
+      "type": "shop",
+      "color": "#f2efea"
+    },
+    {
+      "id": "b085",
+      "x": -182.5,
+      "z": -145.0,
+      "width": 25,
+      "depth": 18,
+      "height": 12,
+      "type": "historic",
+      "color": "#f2efea"
+    },
+    {
+      "id": "b086",
+      "x": -144.2,
+      "z": -245.0,
+      "width": 25,
+      "depth": 18,
+      "height": 15,
+      "type": "historic",
+      "color": "#f3e7d8"
+    },
+    {
+      "id": "b087",
+      "x": -144.2,
+      "z": -195.0,
+      "width": 25,
+      "depth": 18,
+      "height": 12,
+      "type": "historic",
+      "color": "#f3e7d8"
+    },
+    {
+      "id": "b088",
+      "x": -144.2,
+      "z": -145.0,
+      "width": 28,
+      "depth": 22,
+      "height": 36,
+      "type": "apartment",
+      "color": "#ffffff"
+    },
+    {
+      "id": "b089",
+      "x": -220.8,
+      "z": -63.3,
+      "width": 28,
+      "depth": 22,
+      "height": 36,
+      "type": "apartment",
+      "color": "#ffffff"
+    },
+    {
+      "id": "b090",
+      "x": -220.8,
+      "z": -10.0,
+      "width": 25,
+      "depth": 18,
+      "height": 12,
+      "type": "historic",
+      "color": "#f2efea"
+    },
+    {
+      "id": "b091",
+      "x": -220.8,
+      "z": 43.3,
+      "width": 25,
+      "depth": 18,
+      "height": 15,
+      "type": "historic",
+      "color": "#f3e7d8"
+    },
+    {
+      "id": "b092",
+      "x": -182.5,
+      "z": -63.3,
+      "width": 24,
+      "depth": 16,
+      "height": 7,
+      "type": "shop",
+      "color": "#d9e1e4"
+    },
+    {
+      "id": "b093",
+      "x": -182.5,
+      "z": 43.3,
+      "width": 24,
+      "depth": 18,
+      "height": 18,
+      "type": "apartment",
+      "color": "#f3e7d8"
+    },
+    {
+      "id": "b094",
+      "x": -144.2,
+      "z": -63.3,
+      "width": 24,
+      "depth": 18,
+      "height": 27,
+      "type": "apartment",
+      "color": "#f3e7d8"
+    },
+    {
+      "id": "b095",
+      "x": -144.2,
+      "z": -10.0,
+      "width": 25,
+      "depth": 18,
+      "height": 15,
+      "type": "historic",
+      "color": "#f2efea"
+    },
+    {
+      "id": "b096",
+      "x": -144.2,
+      "z": 43.3,
+      "width": 24,
+      "depth": 18,
+      "height": 27,
+      "type": "apartment",
+      "color": "#f2efea"
+    },
+    {
+      "id": "b097",
+      "x": -220.8,
+      "z": 125.0,
+      "width": 24,
+      "depth": 16,
+      "height": 9,
+      "type": "shop",
+      "color": "#f2efea"
+    },
+    {
+      "id": "b098",
+      "x": -220.8,
+      "z": 175.0,
+      "width": 25,
+      "depth": 18,
+      "height": 15,
+      "type": "historic",
+      "color": "#f3e7d8"
+    },
+    {
+      "id": "b099",
+      "x": -220.8,
+      "z": 225.0,
+      "width": 24,
+      "depth": 16,
+      "height": 9,
+      "type": "shop",
+      "color": "#d9e1e4"
+    },
+    {
+      "id": "b100",
+      "x": -182.5,
+      "z": 125.0,
+      "width": 24,
+      "depth": 18,
+      "height": 18,
+      "type": "apartment",
+      "color": "#ffffff"
+    },
+    {
+      "id": "b101",
+      "x": -182.5,
+      "z": 225.0,
+      "width": 25,
+      "depth": 18,
+      "height": 15,
+      "type": "historic",
+      "color": "#f2efea"
+    },
+    {
+      "id": "b102",
+      "x": -144.2,
+      "z": 125.0,
+      "width": 24,
+      "depth": 16,
+      "height": 7,
+      "type": "shop",
+      "color": "#d9e1e4"
+    },
+    {
+      "id": "b103",
+      "x": -144.2,
+      "z": 175.0,
+      "width": 28,
+      "depth": 22,
+      "height": 36,
+      "type": "apartment",
+      "color": "#f3e7d8"
+    },
+    {
+      "id": "b104",
+      "x": -144.2,
+      "z": 225.0,
+      "width": 25,
+      "depth": 18,
+      "height": 12,
+      "type": "historic",
+      "color": "#d9e1e4"
+    },
+    {
+      "id": "b105",
+      "x": 144.2,
+      "z": -425.0,
+      "width": 24,
+      "depth": 16,
+      "height": 7,
+      "type": "shop",
+      "color": "#ffffff"
+    },
+    {
+      "id": "b106",
+      "x": 144.2,
+      "z": -375.0,
+      "width": 24,
+      "depth": 18,
+      "height": 27,
+      "type": "apartment",
+      "color": "#ffffff"
+    },
+    {
+      "id": "b107",
+      "x": 144.2,
+      "z": -325.0,
+      "width": 28,
+      "depth": 22,
+      "height": 72,
+      "type": "office",
+      "color": "#ffffff"
+    },
+    {
+      "id": "b108",
+      "x": 182.5,
+      "z": -425.0,
+      "width": 28,
+      "depth": 22,
+      "height": 39,
+      "type": "office",
+      "color": "#f2efea"
+    },
+    {
+      "id": "b109",
+      "x": 182.5,
+      "z": -325.0,
+      "width": 28,
+      "depth": 22,
+      "height": 36,
+      "type": "apartment",
+      "color": "#f3e7d8"
+    },
+    {
+      "id": "b110",
+      "x": 220.8,
+      "z": -425.0,
+      "width": 28,
+      "depth": 22,
+      "height": 39,
+      "type": "office",
+      "color": "#d9e1e4"
+    },
+    {
+      "id": "b111",
+      "x": 220.8,
+      "z": -375.0,
+      "width": 13,
+      "depth": 11,
+      "height": 9,
+      "type": "house",
+      "color": "#ffffff"
+    },
+    {
+      "id": "b112",
+      "x": 220.8,
+      "z": -325.0,
+      "width": 24,
+      "depth": 16,
+      "height": 9,
+      "type": "shop",
+      "color": "#f3e7d8"
+    },
+    {
+      "id": "b113",
+      "x": 144.2,
+      "z": -245.0,
+      "width": 31,
+      "depth": 31,
+      "height": 117,
+      "type": "tower",
+      "color": "#d9e1e4"
+    },
+    {
+      "id": "b114",
+      "x": 144.2,
+      "z": -195.0,
+      "width": 31,
+      "depth": 31,
+      "height": 90,
+      "type": "tower",
+      "color": "#d9e1e4"
+    },
+    {
+      "id": "b115",
+      "x": 144.2,
+      "z": -145.0,
+      "width": 28,
+      "depth": 22,
+      "height": 72,
+      "type": "office",
+      "color": "#f3e7d8"
+    },
+    {
+      "id": "b116",
+      "x": 182.5,
+      "z": -245.0,
+      "width": 28,
+      "depth": 22,
+      "height": 39,
+      "type": "office",
+      "color": "#f3e7d8"
+    },
+    {
+      "id": "b117",
+      "x": 182.5,
+      "z": -145.0,
+      "width": 28,
+      "depth": 22,
+      "height": 72,
+      "type": "office",
+      "color": "#f3e7d8"
+    },
+    {
+      "id": "b118",
+      "x": 220.8,
+      "z": -245.0,
+      "width": 24,
+      "depth": 18,
+      "height": 18,
+      "type": "apartment",
+      "color": "#d9e1e4"
+    },
+    {
+      "id": "b119",
+      "x": 220.8,
+      "z": -195.0,
+      "width": 28,
+      "depth": 22,
+      "height": 39,
+      "type": "office",
+      "color": "#f2efea"
+    },
+    {
+      "id": "b120",
+      "x": 220.8,
+      "z": -145.0,
+      "width": 31,
+      "depth": 31,
+      "height": 117,
+      "type": "tower",
+      "color": "#f2efea"
+    },
+    {
+      "id": "b121",
+      "x": 144.2,
+      "z": -63.3,
+      "width": 28,
+      "depth": 22,
+      "height": 54,
+      "type": "office",
+      "color": "#f3e7d8"
+    },
+    {
+      "id": "b122",
+      "x": 144.2,
+      "z": -10.0,
+      "width": 24,
+      "depth": 18,
+      "height": 18,
+      "type": "apartment",
+      "color": "#ffffff"
+    },
+    {
+      "id": "b123",
+      "x": 144.2,
+      "z": 43.3,
+      "width": 31,
+      "depth": 31,
+      "height": 117,
+      "type": "tower",
+      "color": "#f2efea"
+    },
+    {
+      "id": "b124",
+      "x": 182.5,
+      "z": -63.3,
+      "width": 28,
+      "depth": 22,
+      "height": 54,
+      "type": "office",
+      "color": "#d9e1e4"
+    },
+    {
+      "id": "b125",
+      "x": 182.5,
+      "z": 43.3,
+      "width": 28,
+      "depth": 22,
+      "height": 54,
+      "type": "office",
+      "color": "#f3e7d8"
+    },
+    {
+      "id": "b126",
+      "x": 220.8,
+      "z": -63.3,
+      "width": 31,
+      "depth": 31,
+      "height": 117,
+      "type": "tower",
+      "color": "#ffffff"
+    },
+    {
+      "id": "b127",
+      "x": 220.8,
+      "z": -10.0,
+      "width": 31,
+      "depth": 31,
+      "height": 117,
+      "type": "tower",
+      "color": "#f2efea"
+    },
+    {
+      "id": "b128",
+      "x": 220.8,
+      "z": 43.3,
+      "width": 28,
+      "depth": 22,
+      "height": 54,
+      "type": "office",
+      "color": "#f2efea"
+    },
+    {
+      "id": "b129",
+      "x": 144.2,
+      "z": 308.3,
+      "width": 13,
+      "depth": 11,
+      "height": 7,
+      "type": "house",
+      "color": "#ffffff"
+    },
+    {
+      "id": "b130",
+      "x": 144.2,
+      "z": 365.0,
+      "width": 24,
+      "depth": 18,
+      "height": 27,
+      "type": "apartment",
+      "color": "#f3e7d8"
+    },
+    {
+      "id": "b131",
+      "x": 144.2,
+      "z": 421.7,
+      "width": 28,
+      "depth": 22,
+      "height": 39,
+      "type": "office",
+      "color": "#f3e7d8"
+    },
+    {
+      "id": "b132",
+      "x": 182.5,
+      "z": 308.3,
+      "width": 24,
+      "depth": 18,
+      "height": 27,
+      "type": "apartment",
+      "color": "#ffffff"
+    },
+    {
+      "id": "b133",
+      "x": 182.5,
+      "z": 421.7,
+      "width": 13,
+      "depth": 11,
+      "height": 9,
+      "type": "house",
+      "color": "#f3e7d8"
+    },
+    {
+      "id": "b134",
+      "x": 220.8,
+      "z": 308.3,
+      "width": 24,
+      "depth": 16,
+      "height": 7,
+      "type": "shop",
+      "color": "#ffffff"
+    },
+    {
+      "id": "b135",
+      "x": 220.8,
+      "z": 365.0,
+      "width": 13,
+      "depth": 11,
+      "height": 9,
+      "type": "house",
+      "color": "#ffffff"
+    },
+    {
+      "id": "b136",
+      "x": 220.8,
+      "z": 421.7,
+      "width": 28,
+      "depth": 22,
+      "height": 36,
+      "type": "apartment",
+      "color": "#d9e1e4"
+    },
+    {
+      "id": "b137",
+      "x": 290.0,
+      "z": -425.0,
+      "width": 24,
+      "depth": 16,
+      "height": 7,
+      "type": "shop",
+      "color": "#f3e7d8"
+    },
+    {
+      "id": "b138",
+      "x": 290.0,
+      "z": -375.0,
+      "width": 28,
+      "depth": 22,
+      "height": 72,
+      "type": "office",
+      "color": "#f3e7d8"
+    },
+    {
+      "id": "b139",
+      "x": 290.0,
+      "z": -325.0,
+      "width": 13,
+      "depth": 11,
+      "height": 9,
+      "type": "house",
+      "color": "#f3e7d8"
+    },
+    {
+      "id": "b140",
+      "x": 330.0,
+      "z": -425.0,
+      "width": 28,
+      "depth": 22,
+      "height": 72,
+      "type": "office",
+      "color": "#ffffff"
+    },
+    {
+      "id": "b141",
+      "x": 330.0,
+      "z": -325.0,
+      "width": 24,
+      "depth": 18,
+      "height": 18,
+      "type": "apartment",
+      "color": "#f3e7d8"
+    },
+    {
+      "id": "b142",
+      "x": 370.0,
+      "z": -425.0,
+      "width": 24,
+      "depth": 16,
+      "height": 9,
+      "type": "shop",
+      "color": "#f2efea"
+    },
+    {
+      "id": "b143",
+      "x": 370.0,
+      "z": -375.0,
+      "width": 13,
+      "depth": 11,
+      "height": 9,
+      "type": "house",
+      "color": "#d9e1e4"
+    },
+    {
+      "id": "b144",
+      "x": 370.0,
+      "z": -325.0,
+      "width": 13,
+      "depth": 11,
+      "height": 9,
+      "type": "house",
+      "color": "#d9e1e4"
+    },
+    {
+      "id": "b145",
+      "x": 290.0,
+      "z": -245.0,
+      "width": 31,
+      "depth": 31,
+      "height": 117,
+      "type": "tower",
+      "color": "#f2efea"
+    },
+    {
+      "id": "b146",
+      "x": 290.0,
+      "z": -195.0,
+      "width": 28,
+      "depth": 22,
+      "height": 36,
+      "type": "apartment",
+      "color": "#ffffff"
+    },
+    {
+      "id": "b147",
+      "x": 290.0,
+      "z": -145.0,
+      "width": 24,
+      "depth": 18,
+      "height": 18,
+      "type": "apartment",
+      "color": "#f2efea"
+    },
+    {
+      "id": "b148",
+      "x": 330.0,
+      "z": -245.0,
+      "width": 28,
+      "depth": 22,
+      "height": 39,
+      "type": "office",
+      "color": "#f3e7d8"
+    },
+    {
+      "id": "b149",
+      "x": 330.0,
+      "z": -145.0,
+      "width": 28,
+      "depth": 22,
+      "height": 39,
+      "type": "office",
+      "color": "#d9e1e4"
+    },
+    {
+      "id": "b150",
+      "x": 370.0,
+      "z": -245.0,
+      "width": 31,
+      "depth": 31,
+      "height": 90,
+      "type": "tower",
+      "color": "#ffffff"
+    },
+    {
+      "id": "b151",
+      "x": 370.0,
+      "z": -195.0,
+      "width": 31,
+      "depth": 31,
+      "height": 90,
+      "type": "tower",
+      "color": "#ffffff"
+    },
+    {
+      "id": "b152",
+      "x": 370.0,
+      "z": -145.0,
+      "width": 31,
+      "depth": 31,
+      "height": 90,
+      "type": "tower",
+      "color": "#ffffff"
+    },
+    {
+      "id": "b153",
+      "x": 290.0,
+      "z": 125.0,
+      "width": 28,
+      "depth": 22,
+      "height": 54,
+      "type": "office",
+      "color": "#f3e7d8"
+    },
+    {
+      "id": "b154",
+      "x": 290.0,
+      "z": 175.0,
+      "width": 31,
+      "depth": 31,
+      "height": 117,
+      "type": "tower",
+      "color": "#ffffff"
+    },
+    {
+      "id": "b155",
+      "x": 290.0,
+      "z": 225.0,
+      "width": 24,
+      "depth": 16,
+      "height": 9,
+      "type": "shop",
+      "color": "#ffffff"
+    },
+    {
+      "id": "b156",
+      "x": 330.0,
+      "z": 125.0,
+      "width": 28,
+      "depth": 22,
+      "height": 72,
+      "type": "office",
+      "color": "#f3e7d8"
+    },
+    {
+      "id": "b157",
+      "x": 330.0,
+      "z": 225.0,
+      "width": 28,
+      "depth": 22,
+      "height": 54,
+      "type": "office",
+      "color": "#f2efea"
+    },
+    {
+      "id": "b158",
+      "x": 370.0,
+      "z": 125.0,
+      "width": 24,
+      "depth": 16,
+      "height": 7,
+      "type": "shop",
+      "color": "#d9e1e4"
+    },
+    {
+      "id": "b159",
+      "x": 370.0,
+      "z": 175.0,
+      "width": 28,
+      "depth": 22,
+      "height": 54,
+      "type": "office",
+      "color": "#ffffff"
+    },
+    {
+      "id": "b160",
+      "x": 370.0,
+      "z": 225.0,
+      "width": 28,
+      "depth": 22,
+      "height": 39,
+      "type": "office",
+      "color": "#f3e7d8"
+    },
+    {
+      "id": "b161",
+      "x": 290.0,
+      "z": 308.3,
+      "width": 28,
+      "depth": 22,
+      "height": 54,
+      "type": "office",
+      "color": "#f2efea"
+    },
+    {
+      "id": "b162",
+      "x": 290.0,
+      "z": 365.0,
+      "width": 24,
+      "depth": 16,
+      "height": 7,
+      "type": "shop",
+      "color": "#ffffff"
+    },
+    {
+      "id": "b163",
+      "x": 290.0,
+      "z": 421.7,
+      "width": 13,
+      "depth": 11,
+      "height": 7,
+      "type": "house",
+      "color": "#ffffff"
+    },
+    {
+      "id": "b164",
+      "x": 330.0,
+      "z": 308.3,
+      "width": 24,
+      "depth": 18,
+      "height": 18,
+      "type": "apartment",
+      "color": "#d9e1e4"
+    },
+    {
+      "id": "b165",
+      "x": 330.0,
+      "z": 421.7,
+      "width": 24,
+      "depth": 16,
+      "height": 7,
+      "type": "shop",
+      "color": "#f2efea"
+    },
+    {
+      "id": "b166",
+      "x": 370.0,
+      "z": 308.3,
+      "width": 24,
+      "depth": 18,
+      "height": 18,
+      "type": "apartment",
+      "color": "#ffffff"
+    },
+    {
+      "id": "b167",
+      "x": 370.0,
+      "z": 365.0,
+      "width": 24,
+      "depth": 18,
+      "height": 18,
+      "type": "apartment",
+      "color": "#ffffff"
+    },
+    {
+      "id": "b168",
+      "x": 370.0,
+      "z": 421.7,
+      "width": 28,
+      "depth": 22,
+      "height": 36,
+      "type": "apartment",
+      "color": "#f2efea"
+    },
+    {
+      "id": "b169",
+      "x": 439.2,
+      "z": -245.0,
+      "width": 13,
+      "depth": 11,
+      "height": 9,
+      "type": "house",
+      "color": "#ffffff"
+    },
+    {
+      "id": "b170",
+      "x": 439.2,
+      "z": -195.0,
+      "width": 24,
+      "depth": 18,
+      "height": 18,
+      "type": "apartment",
+      "color": "#ffffff"
+    },
+    {
+      "id": "b171",
+      "x": 439.2,
+      "z": -145.0,
+      "width": 28,
+      "depth": 22,
+      "height": 36,
+      "type": "apartment",
+      "color": "#f2efea"
+    },
+    {
+      "id": "b172",
+      "x": 477.5,
+      "z": -245.0,
+      "width": 28,
+      "depth": 22,
+      "height": 39,
+      "type": "office",
+      "color": "#d9e1e4"
+    },
+    {
+      "id": "b173",
+      "x": 477.5,
+      "z": -145.0,
+      "width": 24,
+      "depth": 18,
+      "height": 18,
+      "type": "apartment",
+      "color": "#ffffff"
+    },
+    {
+      "id": "b174",
+      "x": 515.8,
+      "z": -245.0,
+      "width": 24,
+      "depth": 18,
+      "height": 27,
+      "type": "apartment",
+      "color": "#f3e7d8"
+    },
+    {
+      "id": "b175",
+      "x": 515.8,
+      "z": -195.0,
+      "width": 24,
+      "depth": 18,
+      "height": 27,
+      "type": "apartment",
+      "color": "#d9e1e4"
+    },
+    {
+      "id": "b176",
+      "x": 515.8,
+      "z": -145.0,
+      "width": 24,
+      "depth": 18,
+      "height": 27,
+      "type": "apartment",
+      "color": "#f3e7d8"
+    },
+    {
+      "id": "b177",
+      "x": 439.2,
+      "z": -63.3,
+      "width": 13,
+      "depth": 11,
+      "height": 7,
+      "type": "house",
+      "color": "#f3e7d8"
+    },
+    {
+      "id": "b178",
+      "x": 439.2,
+      "z": -10.0,
+      "width": 13,
+      "depth": 11,
+      "height": 7,
+      "type": "house",
+      "color": "#ffffff"
+    },
+    {
+      "id": "b179",
+      "x": 439.2,
+      "z": 43.3,
+      "width": 24,
+      "depth": 18,
+      "height": 18,
+      "type": "apartment",
+      "color": "#f2efea"
+    },
+    {
+      "id": "b180",
+      "x": 477.5,
+      "z": -63.3,
+      "width": 24,
+      "depth": 18,
+      "height": 18,
+      "type": "apartment",
+      "color": "#f3e7d8"
+    },
+    {
+      "id": "b181",
+      "x": 477.5,
+      "z": 43.3,
+      "width": 13,
+      "depth": 11,
+      "height": 7,
+      "type": "house",
+      "color": "#ffffff"
+    },
+    {
+      "id": "b182",
+      "x": 515.8,
+      "z": -63.3,
+      "width": 28,
+      "depth": 22,
+      "height": 72,
+      "type": "office",
+      "color": "#d9e1e4"
+    },
+    {
+      "id": "b183",
+      "x": 515.8,
+      "z": -10.0,
+      "width": 28,
+      "depth": 22,
+      "height": 54,
+      "type": "office",
+      "color": "#d9e1e4"
+    },
+    {
+      "id": "b184",
+      "x": 515.8,
+      "z": 43.3,
+      "width": 24,
+      "depth": 16,
+      "height": 9,
+      "type": "shop",
+      "color": "#f2efea"
+    },
+    {
+      "id": "b185",
+      "x": 439.2,
+      "z": 125.0,
+      "width": 13,
+      "depth": 11,
+      "height": 9,
+      "type": "house",
+      "color": "#f2efea"
+    },
+    {
+      "id": "b186",
+      "x": 439.2,
+      "z": 175.0,
+      "width": 13,
+      "depth": 11,
+      "height": 9,
+      "type": "house",
+      "color": "#f2efea"
+    },
+    {
+      "id": "b187",
+      "x": 439.2,
+      "z": 225.0,
+      "width": 28,
+      "depth": 22,
+      "height": 39,
+      "type": "office",
+      "color": "#f2efea"
+    },
+    {
+      "id": "b188",
+      "x": 477.5,
+      "z": 125.0,
+      "width": 28,
+      "depth": 22,
+      "height": 72,
+      "type": "office",
+      "color": "#f2efea"
+    },
+    {
+      "id": "b189",
+      "x": 477.5,
+      "z": 225.0,
+      "width": 13,
+      "depth": 11,
+      "height": 7,
+      "type": "house",
+      "color": "#f3e7d8"
+    },
+    {
+      "id": "b190",
+      "x": 515.8,
+      "z": 125.0,
+      "width": 24,
+      "depth": 18,
+      "height": 18,
+      "type": "apartment",
+      "color": "#ffffff"
+    },
+    {
+      "id": "b191",
+      "x": 515.8,
+      "z": 175.0,
+      "width": 28,
+      "depth": 22,
+      "height": 72,
+      "type": "office",
+      "color": "#f2efea"
+    },
+    {
+      "id": "b192",
+      "x": 515.8,
+      "z": 225.0,
+      "width": 28,
+      "depth": 22,
+      "height": 39,
+      "type": "office",
+      "color": "#d9e1e4"
+    },
+    {
+      "id": "b193",
+      "x": 439.2,
+      "z": 308.3,
+      "width": 28,
+      "depth": 22,
+      "height": 36,
+      "type": "apartment",
+      "color": "#f2efea"
+    },
+    {
+      "id": "b194",
+      "x": 439.2,
+      "z": 365.0,
+      "width": 24,
+      "depth": 18,
+      "height": 18,
+      "type": "apartment",
+      "color": "#d9e1e4"
+    },
+    {
+      "id": "b195",
+      "x": 439.2,
+      "z": 421.7,
+      "width": 24,
+      "depth": 18,
+      "height": 27,
+      "type": "apartment",
+      "color": "#f3e7d8"
+    },
+    {
+      "id": "b196",
+      "x": 477.5,
+      "z": 308.3,
+      "width": 13,
+      "depth": 11,
+      "height": 9,
+      "type": "house",
+      "color": "#f2efea"
+    },
+    {
+      "id": "b197",
+      "x": 477.5,
+      "z": 421.7,
+      "width": 24,
+      "depth": 18,
+      "height": 27,
+      "type": "apartment",
+      "color": "#d9e1e4"
+    },
+    {
+      "id": "b198",
+      "x": 515.8,
+      "z": 308.3,
+      "width": 24,
+      "depth": 18,
+      "height": 27,
+      "type": "apartment",
+      "color": "#f2efea"
+    },
+    {
+      "id": "b199",
+      "x": 515.8,
+      "z": 365.0,
+      "width": 13,
+      "depth": 11,
+      "height": 9,
+      "type": "house",
+      "color": "#ffffff"
+    },
+    {
+      "id": "b200",
+      "x": 515.8,
+      "z": 421.7,
+      "width": 13,
+      "depth": 11,
+      "height": 7,
+      "type": "house",
+      "color": "#f3e7d8"
+    }
+  ],
+  "parks": [
+    {
+      "id": "p0_2",
+      "name": "Navbahor bog‘i",
+      "x": -477.5,
+      "z": -10.0,
+      "width": 115,
+      "depth": 160,
+      "trees": 25,
+      "fountain": true
+    },
+    {
+      "id": "p2_4",
+      "name": "Yoshlik bog‘i",
+      "x": -182.5,
+      "z": 365.0,
+      "width": 115,
+      "depth": 170,
+      "trees": 25,
+      "fountain": false
+    },
+    {
+      "id": "p4_3",
+      "name": "Sohil parki",
+      "x": 182.5,
+      "z": 175.0,
+      "width": 115,
+      "depth": 150,
+      "trees": 32,
+      "fountain": true
+    },
+    {
+      "id": "p6_0",
+      "name": "Botanika bog‘i",
+      "x": 477.5,
+      "z": -375.0,
+      "width": 115,
+      "depth": 150,
+      "trees": 25,
+      "fountain": true
+    },
+    {
+      "id": "bank-87_-375",
+      "name": "Sohil xiyoboni",
+      "x": -87,
+      "z": -375,
+      "width": 16,
+      "depth": 63,
+      "trees": 4,
+      "fountain": false
+    },
+    {
+      "id": "bank-87_-175",
+      "name": "Sohil xiyoboni",
+      "x": -87,
+      "z": -175,
+      "width": 16,
+      "depth": 63,
+      "trees": 4,
+      "fountain": false
+    },
+    {
+      "id": "bank-87_0",
+      "name": "Sohil xiyoboni",
+      "x": -87,
+      "z": 0,
+      "width": 16,
+      "depth": 63,
+      "trees": 4,
+      "fountain": false
+    },
+    {
+      "id": "bank-87_175",
+      "name": "Sohil xiyoboni",
+      "x": -87,
+      "z": 175,
+      "width": 16,
+      "depth": 63,
+      "trees": 4,
+      "fountain": false
+    },
+    {
+      "id": "bank-87_365",
+      "name": "Sohil xiyoboni",
+      "x": -87,
+      "z": 365,
+      "width": 16,
+      "depth": 63,
+      "trees": 4,
+      "fountain": false
+    },
+    {
+      "id": "bank87_-375",
+      "name": "Sohil xiyoboni",
+      "x": 87,
+      "z": -375,
+      "width": 16,
+      "depth": 63,
+      "trees": 4,
+      "fountain": false
+    },
+    {
+      "id": "bank87_-175",
+      "name": "Sohil xiyoboni",
+      "x": 87,
+      "z": -175,
+      "width": 16,
+      "depth": 63,
+      "trees": 4,
+      "fountain": false
+    },
+    {
+      "id": "bank87_0",
+      "name": "Sohil xiyoboni",
+      "x": 87,
+      "z": 0,
+      "width": 16,
+      "depth": 63,
+      "trees": 4,
+      "fountain": false
+    },
+    {
+      "id": "bank87_175",
+      "name": "Sohil xiyoboni",
+      "x": 87,
+      "z": 175,
+      "width": 16,
+      "depth": 63,
+      "trees": 4,
+      "fountain": false
+    },
+    {
+      "id": "bank87_365",
+      "name": "Sohil xiyoboni",
+      "x": 87,
+      "z": 365,
+      "width": 16,
+      "depth": 63,
+      "trees": 4,
+      "fountain": false
+    }
+  ],
+  "plazas": [
+    {
+      "name": "Mustaqillik maydoni",
+      "x": 330.0,
+      "z": -10.0,
+      "width": 120,
+      "depth": 160
+    }
+  ],
+  "lighting": {
+    "lampSpacing": 38,
+    "dayMinutes": 4
+  },
+  "home": {
+    "building": "b052"
+  }
+}

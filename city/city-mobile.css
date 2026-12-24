@@ -1,0 +1,344 @@
+/* Mobile-only HUD: keep the two thumb zones clear of the map and all utility
+   controls. The desktop HUD/layout is deliberately unchanged. */
+#rightHud,#mapTools,#moveControls,#actionControls{display:contents}
+#rotateNotice{display:none}
+body.m{
+  --hud-top:max(8px,env(safe-area-inset-top));
+  --hud-left:max(10px,env(safe-area-inset-left));
+  --hud-right:max(10px,env(safe-area-inset-right));
+  --hud-bottom:max(12px,env(safe-area-inset-bottom));
+  --control:clamp(48px,19vh,70px);
+  --pedal:clamp(54px,21vh,80px);
+  --control-gap:clamp(6px,1.65vh,12px);
+  --map-size:clamp(70px,27vh,124px);
+  --map-tools:clamp(68px,12vw,94px);
+  --joy-size:clamp(82px,37vh,140px);
+}
+body.m.play #hud{padding:var(--hud-top) 0 0 var(--hud-left);width:36vw;max-width:300px;right:auto;bottom:auto}
+body.m.play #hud .logo{font-size:clamp(12px,2.25vw,18px);line-height:1.2;letter-spacing:.8px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+body.m.play #hud #info{display:block;width:max-content;max-width:100%;line-height:1.28;font-size:clamp(10px,1.75vw,13px);margin-top:4px;padding:5px 7px;background:#0d1826b8;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+body.m.play #dayState{position:static;display:block;max-width:max-content;margin-top:3px;font-size:11px;line-height:1;color:#ffdc77}
+body.m.play #dayState[hidden]{display:none}
+body.m.play #rightHud{display:grid;position:fixed;top:var(--hud-top);right:var(--hud-right);z-index:3;grid-template-columns:var(--map-tools) var(--map-size);align-items:start;gap:4px 7px;pointer-events:none}
+body.m.play #mm{position:static;grid-column:2;grid-row:1;width:var(--map-size);height:var(--map-size);border-width:2px;transform:none;box-shadow:0 2px 8px #0007}
+body.m.play #fps{position:static;grid-column:2;grid-row:2;text-align:right;font-size:10px;line-height:1;opacity:.85}
+body.m.play #mapTools{grid-column:1;grid-row:1 / span 2;display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:5px;pointer-events:auto}
+body.m.play #mapTools button{position:static;width:100%;min-height:32px;height:32px;max-width:100%;border-radius:8px;border:1px solid #ffffff65;background:#102031df;color:#fff;font:700 clamp(10px,1.7vw,12px)/1.1 system-ui,sans-serif;letter-spacing:.1px;padding:0 2px;white-space:nowrap;touch-action:manipulation;text-align:center}
+/* Compact weather and day/night switches share the top row; the map and
+   automatic-time controls retain their full-width hit areas below them. */
+body.m.play #mapTools #bN{grid-column:1;grid-row:1;font-size:16px}
+body.m.play #mapTools #weatherToggle{grid-column:2;grid-row:1;font-size:16px}
+body.m.play #mapTools #mapToggle{grid-column:1 / -1;grid-row:2}
+body.m.play #mapTools #autoDay{grid-column:1 / -1;grid-row:3}
+body.m.play #autoDay[hidden]{display:none}
+body.m.play #moveControls,body.m.play #actionControls{position:fixed;bottom:calc(var(--hud-bottom) + 20px);z-index:3;display:flex;align-items:flex-end;gap:var(--control-gap);pointer-events:none}
+body.m.play #moveControls{left:var(--hud-left)}
+body.m.play #actionControls{right:var(--hud-right)}
+body.m.play #moveControls .mb,body.m.play #actionControls .mb,body.m.play #actionControls #combatFire{position:relative;inset:auto;flex:none;pointer-events:auto;touch-action:none;-webkit-user-select:none;user-select:none}
+body.m.play #moveControls .mb:not(#joy),body.m.play #actionControls .mb,body.m.play #actionControls #combatFire{width:var(--control);height:var(--control);border-radius:17px;background:#14202bb0;border:1.5px solid #eef5ff9c;color:#fff;font:800 clamp(10px,1.9vw,13px)/1 system-ui,sans-serif;box-shadow:0 2px 10px #0003;white-space:nowrap;padding:0}
+body.m.play #moveControls #joy{width:var(--joy-size);height:var(--joy-size);background:#17273746;border:2px solid #ffffffa8;box-shadow:0 2px 10px #0002}
+body.m.play #knob{width:43%;height:43%;background:#f6f9f1d9;border:1px solid #fff6}
+body.m.play #moveControls #bL,body.m.play #moveControls #bR{width:var(--pedal);height:var(--pedal);font-size:24px}
+body.m.play #actionControls #bE{background:#bd931bc9;border-color:#ffe995;order:1}
+body.m.play #actionControls #bJump{order:2}
+body.m.play #actionControls #combatFire{order:3;background:#a4472fd9;border-color:#ffbda7}
+body.m.play #actionControls #bBr{order:2;width:var(--pedal);height:var(--pedal);background:#90382cdb;border-color:#f3a391}
+body.m.play #actionControls #bGas{order:3;width:var(--pedal);height:var(--pedal);background:#277b4ee0;border-color:#b5efc8}
+body.m.play #moveControls .mb:active,body.m.play #actionControls button:active,body.m.play #mapTools button:active{filter:brightness(1.4)}
+body.m.play #hint{z-index:2;bottom:calc(var(--hud-bottom) + var(--control) + 34px);padding:6px 12px;font-size:clamp(11px,1.85vw,14px);width:max-content;max-width:60vw;white-space:normal;text-align:center}
+
+body.m.play #street{left:50%;bottom:calc(var(--hud-bottom) + 2px);transform:translateX(-50%);font-size:clamp(9px,1.6vw,11px);width:max-content;max-width:36vw;text-align:center;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+body.m.play #credits{right:auto;left:50%;bottom:0;transform:translateX(-50%);font-size:9px;line-height:1;max-width:45vw;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;padding:1px 4px;opacity:.88}
+body.m.play.combat-ready:not(.mapbig):not(.car) #combatSelect{top:var(--hud-top);left:50%;width:clamp(88px,24vw,145px);min-width:0;max-width:27vw;min-height:31px;padding:6px 6px;font-size:clamp(10px,1.8vw,13px);line-height:1.15;border-radius:8px}
+body.m.play.combat-armed:not(.mapbig):not(.car) #combatReload:not([hidden]){top:calc(var(--hud-top) + 37px);font-size:11px;padding:6px 8px}
+body.m.play #toast{top:calc(var(--hud-top) + 75px)!important;max-width:60vw;width:max-content;text-align:center;font-size:12px!important;z-index:4}
+body.m.play.mapbig #rightHud,body.m.play.mapbig #mapTools{display:contents}
+body.m.play.mapbig #mm{position:fixed;top:50%;left:50%;right:auto;width:min(88vw,86vh);height:min(88vw,86vh);transform:translate(-50%,-50%);z-index:5;border-radius:12px}
+body.m.play.mapbig #mapTools #mapToggle{position:fixed;top:var(--hud-top);right:var(--hud-right);width:86px;z-index:6;pointer-events:auto}
+body.m.play.mapbig #mapTools #bN,body.m.play.mapbig #mapTools #autoDay,body.m.play.mapbig #fps,body.m.play.mapbig #moveControls,body.m.play.mapbig #actionControls,body.m.play.mapbig #hint{display:none!important}
+@media(orientation:portrait){
+  body.m{--control:clamp(48px,14vw,68px);--pedal:clamp(54px,15vw,76px);--joy-size:clamp(82px,30vw,125px);--map-size:clamp(70px,23vw,98px);--map-tools:68px}
+  body.m.play #hud{width:37vw}
+  body.m.play #rightHud{grid-template-columns:var(--map-tools) var(--map-size)}
+  body.m.play #actionControls{gap:6px}
+  body.m.play #combatSelect{top:calc(var(--hud-top) + 112px)!important;max-width:34vw!important;width:116px!important}
+  body.m.play #combatReload{top:calc(var(--hud-top) + 148px)!important}
+
+  body.m.play #street{bottom:calc(var(--hud-bottom) + var(--joy-size) + 22px);max-width:90vw}
+  body.m.play #hint{bottom:calc(var(--hud-bottom) + var(--joy-size) + 48px);max-width:90vw}
+  body.m.play #credits{max-width:90vw}
+  body.m #rotateNotice{display:flex;position:fixed;inset:0;z-index:100;align-items:center;justify-content:center;padding:24px;background:#0a1522;text-align:center;flex-direction:column;gap:14px}
+  #rotateNotice strong{font-size:22px}
+  #rotateNotice p{font-size:15px;line-height:1.55;color:#dbe4ed;max-width:320px}
+  #rotateNotice .rotate-symbol{font-size:48px;color:#f7c52b;line-height:1}
+  #rotateNotice button{border:1px solid #e8c74d;border-radius:10px;color:#151918;background:#f7c52b;font:800 14px system-ui;padding:12px 18px;min-height:44px;touch-action:manipulation}
+  body.m #menu{visibility:hidden}
+  body.m.play #rotateNotice{visibility:visible}
+}
+@media(max-width:370px) and (orientation:portrait){
+  body.m.play.car #actionControls{gap:5px}
+  body.m.play.car #moveControls{gap:5px}
+  body.m.play.car{--pedal:48px;--control:48px;--hud-left:7px;--hud-right:7px}
+}
+@media(max-height:220px) and (orientation:landscape){
+  body.m{--control:44px;--pedal:50px;--joy-size:75px;--map-size:64px;--hud-bottom:7px}
+  body.m.play #mapTools button{height:27px;min-height:27px}
+  body.m.play #mapTools{gap:3px}
+}
+/* Lower the entry prompt into the clear space between the thumb controls.
+   Keep a separate row for the street label, and reserve an extra right-side
+   button when armed so even long vehicle names can wrap safely. */
+@media(orientation:landscape){
+  body.m.play{
+    --hint-left:calc(var(--hud-left) + var(--joy-size) + 10px);
+    --hint-right:calc(var(--hud-right) + 2 * var(--control) + var(--control-gap) + 10px);
+  }
+  body.m.play.combat-armed{
+    --hint-right:calc(var(--hud-right) + 3 * var(--control) + 2 * var(--control-gap) + 10px);
+  }
+  body.m.play #hint{
+    left:var(--hint-left);right:var(--hint-right);
+    bottom:calc(var(--hud-bottom) + 22px);
+    transform:none;margin-inline:auto;
+    width:max-content;max-width:calc(100vw - var(--hint-left) - var(--hint-right));
+    overflow-wrap:anywhere;pointer-events:none;
+  }
+}
+@media(max-width:540px) and (orientation:landscape){
+  body.m.play #hint{font-size:11px}
+}
+
+/* 9.0: a clean game view, a live instrument above the steering controls,
+   and recognizable pressure pedals with their existing touch handlers. */
+body.play #hud .logo,body.play #hud #info{display:none!important}
+body.play.procedural-map #credits{display:none!important}
+body.play:not(.m) #dayState{top:max(10px,env(safe-area-inset-top));left:12px}
+
+#mobileSpeedometer{display:none}
+body.m.play.car:not(.mapbig) #mobileSpeedometer{
+  --dial:clamp(74px,29vh,118px);
+  --speed-angle:0deg;--needle-angle:-135deg;
+  position:fixed;left:var(--hud-left);
+  bottom:calc(var(--hud-bottom) + 20px + var(--pedal) + 9px);
+  width:calc(2 * var(--pedal) + var(--control-gap));
+  display:flex;flex-direction:column;align-items:center;gap:3px;
+  z-index:3;pointer-events:none;
+}
+.gauge-face{
+  position:relative;width:var(--dial);height:var(--dial);border-radius:50%;
+  background:radial-gradient(circle at 50% 39%,#243546ee,#101922f5 67%,#080d15f5);
+  box-shadow:0 2px 9px #0006,inset 0 0 0 1px #ffffff66;
+}
+.gauge-face::before{
+  content:"";position:absolute;inset:4px;border-radius:50%;
+  background:conic-gradient(from 225deg,#ffd04b 0deg var(--speed-angle),#bccddb46 var(--speed-angle) 270deg,transparent 270deg);
+  -webkit-mask:radial-gradient(farthest-side,transparent calc(100% - 4px),#000 calc(100% - 3px));
+  mask:radial-gradient(farthest-side,transparent calc(100% - 4px),#000 calc(100% - 3px));
+}
+.gauge-ticks{
+  position:absolute;inset:11%;border-radius:50%;
+  background:repeating-conic-gradient(from 225deg,#e4edf2b0 0deg 1.8deg,transparent 1.8deg 20.77deg);
+  -webkit-mask:radial-gradient(farthest-side,transparent calc(100% - 5px),#000 calc(100% - 4px));
+  mask:radial-gradient(farthest-side,transparent calc(100% - 5px),#000 calc(100% - 4px));
+  clip-path:polygon(0 0,100% 0,100% 100%,50% 50%,0 100%);
+}
+.gauge-needle{
+  position:absolute;left:50%;top:50%;height:32%;width:2px;
+  transform-origin:50% 100%;transform:translate(-50%,-100%) rotate(var(--needle-angle));
+  border-radius:2px;background:#ffd04b;box-shadow:0 0 4px #ffd04b70;
+}
+.gauge-hub{
+  position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);
+  width:6px;height:6px;border-radius:50%;background:#f4d26b;
+}
+.gauge-reading{
+  position:absolute;left:50%;bottom:10%;transform:translateX(-50%);
+  display:flex;align-items:center;flex-direction:column;
+  min-width:40%;padding:1px 4px;border-radius:4px;background:#111a24;
+  color:#fff;font:850 clamp(17px,5.6vh,25px)/.95 system-ui,sans-serif;
+  font-variant-numeric:tabular-nums;
+}
+.gauge-reading small{font:650 9px/1.25 system-ui;color:#cad7e2;margin-top:3px}
+#gaugeHealth{padding:2px 5px;border-radius:4px;background:#101922d9;font:700 10px/1 system-ui;color:#ffc66a;white-space:nowrap}
+#gaugeHealth[hidden]{display:none}
+body.m.play #actionControls #bBr,body.m.play #actionControls #bGas{
+  flex-direction:column;justify-content:flex-end;gap:4px;padding:7px 3px 6px;
+  border-radius:11px;border:1.5px solid #b7c5d5b8;
+  color:#f3f6f8;background:linear-gradient(135deg,#3f4953f0,#18212bdf 65%,#0c1219e6);
+  box-shadow:0 3px 9px #0005,inset 0 1px 2px #ffffff24;
+  font-size:clamp(10px,1.65vw,13px);
+}
+body.m.play #actionControls #bBr{
+  width:var(--pedal);height:max(48px,calc(var(--pedal) * .86));border-color:#ffb1a2b8;
+}
+body.m.play #actionControls #bGas{
+  width:max(44px,calc(var(--pedal) * .78));height:calc(var(--pedal) * 1.22);border-color:#b1e3c6b8;
+}
+body.m.play #actionControls #bBr::before,body.m.play #actionControls #bGas::before{
+  content:"";display:block;align-self:center;flex:1;width:76%;min-height:12px;border-radius:5px;
+  border:1px solid #ffffff40;
+  background:repeating-linear-gradient(0deg,#171e25 0 3px,#7e8c96 3px 5px,#3c4650 5px 8px);
+  box-shadow:inset 0 0 4px #0008;pointer-events:none;
+}
+body.m.play #actionControls #bBr:active{background:#992e22e8;border-color:#ffb4a6}
+body.m.play #actionControls #bGas:active{background:#23754ce8;border-color:#b5efc8}
+@media(orientation:portrait){
+  body.m.play.car #street{bottom:calc(var(--hud-bottom) + 2px);max-width:90vw}
+  body.m.play.car:not(.mapbig) #mobileSpeedometer{--dial:clamp(82px,27vw,110px)}
+}
+@media(max-height:220px) and (orientation:landscape){
+  body.m.play.car:not(.mapbig) #mobileSpeedometer{--dial:70px}
+}
+
+/* 9.1: lift the mobile instrument and show the actual automatic gear. */
+body.m.play.car:not(.mapbig) #mobileSpeedometer{
+  bottom:calc(var(--hud-bottom) + 20px + var(--pedal) + 9px + clamp(8px,calc(15vh - 24px),48px));
+}
+.gauge-gear{
+  position:absolute;left:calc(50% + var(--dial) / 2 + 7px);
+  top:calc(var(--dial) * .33);
+  min-width:34px;padding:8px 7px;display:grid;place-items:center;
+  border:1px solid #bccddb66;border-radius:9px;
+  background:#111b25ef;color:#ffd04b;box-shadow:0 2px 6px #0005;
+  font:850 clamp(15px,4.8vh,22px)/1 system-ui,sans-serif;
+  font-variant-numeric:tabular-nums;white-space:nowrap;
+}
+@media(max-height:220px) and (orientation:landscape){
+  body.m.play.car:not(.mapbig) #mobileSpeedometer{
+    bottom:calc(var(--hud-bottom) + 20px + var(--pedal) + 9px + clamp(3px,calc(32vh - 54px),16px));
+    --dial:clamp(56px,32vh,70px);
+  }
+  .gauge-gear{min-width:30px;padding:6px;font-size:15px}
+}
+
+/* 9.3 — compact vertical D/R selector. */
+#gearSelector{display:none}
+body.m.play.car:not(.mapbig) #gearSelector{
+  position:fixed;display:flex;flex-direction:column;gap:3px;padding:3px;
+  right:20px;bottom:100px;z-index:3;align-items:center;
+  background:#101922cf;border:1px solid #b7c5d56b;
+  border-radius:12px;box-shadow:0 3px 10px #0004;
+}
+#gearSelector button{
+  width:clamp(36px,11vh,46px);height:clamp(34px,10vh,44px);
+  border:1px solid #b7c5d568;border-radius:8px;
+  background:linear-gradient(150deg,#35434c,#19242f);
+  color:#e6edf4;font:850 clamp(17px,4.6vh,22px)/1 system-ui;
+  box-shadow:inset 0 1px 1px #ffffff15;
+  cursor:pointer;touch-action:manipulation;-webkit-user-select:none;user-select:none;
+}
+#gearSelector button[aria-pressed="true"]{
+  background:linear-gradient(150deg,#f9d461,#bc901e);
+  color:#151b21;border-color:#ffe391;
+  box-shadow:0 1px 4px #0005,inset 0 1px 1px #fff8;
+}
+#gearSelector button:active{filter:brightness(1.2)}
+#gearSelector button:focus-visible{outline:2px solid #fff;outline-offset:2px}
+body.m.play.car:not(.mapbig) #gearSelector{
+  right:calc(var(--hud-right) + 4px);
+  bottom:calc(var(--hud-bottom) + 20px + var(--pedal) * 1.22 + 10px);
+}
+@media(max-height:330px) and (orientation:landscape){
+  body.m.play.car:not(.mapbig) #gearSelector{
+    right:calc(var(--hud-right) + var(--map-size) + var(--map-tools) + 17px);
+    bottom:calc(var(--hud-bottom) + 20px + var(--pedal) * 1.22 + 10px);
+  }
+  #gearSelector button{width:36px;height:34px;font-size:18px}
+}
+
+/* Only visible during an active arcade police response. */
+#policeStatus{position:fixed;top:34px;left:12px;z-index:2;background:#491b25dc;color:#ffdfdf;border:1px solid #ff8f91a0;padding:5px 9px;border-radius:7px;font:800 12px/1.15 system-ui;white-space:nowrap;pointer-events:none}
+#policeStatus[hidden],body:not(.play) #policeStatus,body.mapbig #policeStatus{display:none!important}
+body.m.play #policeStatus{top:calc(var(--hud-top) + 20px);left:var(--hud-left);font-size:10px;padding:4px 6px}
+body.m.play.car #policeStatus{top:var(--hud-top);left:50%;transform:translateX(-50%)}
+@media(orientation:portrait){body.m.play.car #policeStatus{top:calc(var(--hud-top) + 115px)}}
+@media(max-width:480px) and (orientation:landscape){body.m.play.car #policeStatus{font-size:9px;padding:3px 5px;left:calc(50% - 8px)}}
+
+/* Defeat is a full screen game state, not a clickable menu. */
+#defeatPane[hidden]{display:none!important}
+#defeatPane{position:fixed;inset:0;z-index:30;display:grid;place-items:center;padding:18px;background:radial-gradient(ellipse at 50% 48%,rgba(42,10,19,.77),rgba(5,8,17,.95));text-align:center;touch-action:none;pointer-events:auto}
+.defeat-content{width:min(92vw,680px);padding:clamp(14px,5vh,40px);color:#fff}
+.defeat-accent{height:4px;width:90px;margin:0 auto 14px;border-radius:4px;background:linear-gradient(90deg,#ff3e52 0 46%,#3b90ff 54% 100%);box-shadow:0 0 18px #ff3e5266}
+#defeatTitle{font:900 clamp(20px,5vw,46px)/1.15 system-ui;letter-spacing:-.025em;text-shadow:0 3px 10px #0008}
+.defeat-content p{margin:clamp(10px,3vh,22px) 0 3px;font:600 clamp(13px,2.7vw,18px)/1.3 system-ui;color:#d0d7e0}
+.defeat-content strong{display:block;font:800 clamp(28px,9vh,64px)/1.1 system-ui;color:#f7c52b;font-variant-numeric:tabular-nums}
+body.defeated #combatFire,body.defeated #combatSelect,body.defeated #combatReload,body.defeated #combatCross,body.defeated #toast{display:none!important}
+
+/* 9.7 — on desktop use precisely the same dial as mobile. The keyboard
+   transmission is automatic, so its direction/gear badge stays hidden. */
+body.play.car:not(.m):not(.mapbig):not(.defeated) #mobileSpeedometer{
+  --dial:clamp(96px,20vh,164px);
+  --speed-angle:0deg;--needle-angle:-135deg;
+  position:fixed;left:clamp(14px,2.2vw,30px);bottom:clamp(46px,7vh,72px);
+  display:flex;flex-direction:column;align-items:center;gap:5px;width:var(--dial);
+  z-index:3;pointer-events:none;
+}
+body:not(.m) #mobileSpeedometer .gauge-gear{display:none}
+body:not(.m) #mobileSpeedometer .gauge-reading{font-size:clamp(20px,4.5vh,32px)}
+body:not(.m) #mobileSpeedometer .gauge-reading small{font-size:11px}
+body:not(.m) #gaugeHealth{font-size:12px;padding:4px 7px}
+body.defeated #mobileSpeedometer{display:none!important}
+
+/* Confirm a successful getaway without interrupting the game. */
+#policeEscape{position:fixed;left:50%;top:max(18px,env(safe-area-inset-top));transform:translateX(-50%);max-width:86vw;width:max-content;z-index:8;padding:10px 16px;border:1px solid #8be7a9;border-radius:10px;background:#163d2deF;color:#cbffda;font:800 clamp(13px,2.4vw,19px)/1.2 system-ui;text-align:center;box-shadow:0 3px 12px #0005;pointer-events:none}
+#policeEscape[hidden],body:not(.play) #policeEscape,body.defeated #policeEscape,body.mapbig #policeEscape{display:none!important}
+body.m.play #policeEscape{top:32%;max-width:66vw;padding:8px 12px;font-size:clamp(12px,2.6vw,16px)}
+
+/* Separate hold-to-use parking brake, available only while driving. */
+body.m.play.car #actionControls #bHand{
+  order:2;width:clamp(44px,14vh,62px);height:clamp(48px,16vh,66px);
+  display:flex;flex-direction:column;gap:4px;border-radius:11px;
+  border-color:#e5b45b;background:linear-gradient(155deg,#41454b,#18212b);
+  color:#ffe5a9;font-size:clamp(10px,1.55vw,12px);
+}
+body.m.play.car #actionControls #bBr{order:3}
+body.m.play.car #actionControls #bGas{order:4}
+.handbrake-icon{
+  display:grid;place-items:center;position:relative;border:2px solid currentColor;
+  width:25px;height:25px;border-radius:50%;font:800 16px/1 system-ui;
+}
+.handbrake-icon::before,.handbrake-icon::after{content:"";position:absolute;top:1px;bottom:1px;width:6px;border:2px solid currentColor;border-top-color:transparent;border-bottom-color:transparent}
+.handbrake-icon::before{left:-6px;border-right:0;border-radius:100% 0 0 100%}
+.handbrake-icon::after{right:-6px;border-left:0;border-radius:0 100% 100% 0}
+body.m.play.car #actionControls #bHand[aria-pressed="true"]{color:#fff4da;background:#9a531b;border-color:#ffdb88;box-shadow:0 0 8px #ffc45b66}
+body.defeated #bHand{display:none!important}
+@media(max-width:560px) and (orientation:landscape){
+  body.m.play.car #actionControls #bHand{position:absolute;left:0;bottom:calc(var(--control) + 8px)}
+}
+
+/* User options only adjust HUD presentation, not the simulation. */
+body.city-fps-off #fps{visibility:hidden!important}
+body.city-minimap-off:not(.mapbig) #mm{visibility:hidden!important}
+body.m.play #moveControls,body.m.play #actionControls{opacity:var(--city-control-opacity,1)}
+body.m[data-control-size="small"]{
+  --control:clamp(44px,16vh,59px);--pedal:clamp(48px,18vh,68px);--joy-size:clamp(75px,31vh,120px);
+}
+body.m[data-control-size="large"]{
+  --control:clamp(54px,21vh,80px);--pedal:clamp(60px,23.5vh,90px);--joy-size:clamp(88px,40vh,154px);
+}
+body.m.play.car[data-control-size="small"] #bHand{width:clamp(44px,12vh,53px);height:clamp(44px,14vh,56px)}
+body.m.play.car[data-control-size="large"] #bHand{width:clamp(48px,15vh,68px);height:clamp(54px,18vh,74px)}
+@media(max-width:560px) and (orientation:landscape){
+ body.m[data-control-size="large"]{--control:clamp(48px,20vh,66px);--pedal:clamp(54px,21vh,74px);--joy-size:clamp(82px,37vh,125px)}
+}
+@media(max-height:220px) and (orientation:landscape){
+ body.m[data-control-size="large"]{--control:48px;--pedal:54px;--joy-size:78px}
+}
+
+/* Keep the driving-only switch away from the pedals and gear selector. */
+#driftToggle{display:none}
+body.play.car:not(.mapbig):not(.defeated):not(.city-mission-open) #driftToggle{
+ display:block;position:fixed;z-index:4;top:max(8px,env(safe-area-inset-top));right:158px;
+ width:104px;height:34px;padding:0 6px;border:1px solid #ffffff66;border-radius:8px;
+ background:#102031e8;color:#f4f6f8;font:800 12px/1 system-ui,sans-serif;
+ cursor:pointer;touch-action:manipulation;white-space:nowrap;
+}
+body.play.car #driftToggle[aria-pressed="true"]{border-color:#f9d461;color:#ffde75;background:#2b291de8}
+body.play.car #driftToggle[aria-pressed="false"]{border-color:#b1bcc766;color:#c0c8d1}
+body.m.play.car:not(.mapbig):not(.defeated):not(.city-mission-open) #driftToggle{
+ top:var(--hud-top);right:calc(var(--hud-right) + var(--map-size) + var(--map-tools) + 15px);
+ width:clamp(75px,13vw,96px);height:32px;font-size:clamp(10px,1.6vw,12px)
+}
+@media(max-height:220px) and (orientation:landscape){
+ body.m.play.car:not(.mapbig):not(.defeated):not(.city-mission-open) #driftToggle{height:27px}
+}

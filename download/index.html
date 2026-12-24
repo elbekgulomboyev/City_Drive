@@ -1,0 +1,80 @@
+<!doctype html>
+<html lang="uz">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="theme-color" content="#101c2c">
+<title>CITY DRIVE — APK yuklab olish</title>
+<link rel="icon" href="icon.png">
+<style>
+:root{color-scheme:dark;font-family:system-ui,sans-serif;background:#101c2c;color:#f2f5f8}*{box-sizing:border-box}
+body{margin:0;min-height:100svh;display:grid;place-items:center;padding:24px;background:radial-gradient(ellipse at top,#274150,#101c2c 60%)}
+main{width:min(100%,440px);border:1px solid #33465e;border-radius:24px;background:#172536;padding:28px;text-align:center;box-shadow:0 18px 55px #0004}
+img{width:92px;height:92px;border-radius:22px;box-shadow:0 8px 20px #0005}
+h1{font-size:29px;letter-spacing:.03em;margin:16px 0 4px}p{line-height:1.5;color:#cad8e6;margin:8px 0 21px}
+button,a.download{width:100%;min-height:52px;padding:14px 16px;background:#ffd447;color:#171b20;border:0;border-radius:12px;font:700 16px system-ui;text-decoration:none;display:block;cursor:pointer}
+button:disabled{opacity:.55;cursor:wait}
+progress{display:block;width:100%;height:12px;margin:20px 0 8px;accent-color:#ffd447}
+#status{font-size:14px;min-height:42px;text-align:left;margin:8px 0}#status.fail{color:#ffadad}
+small{font-size:14px;color:#aebfd2} .back{display:block;margin-top:22px;color:#bdd2e8;font-size:14px;text-decoration:none}
+[hidden]{display:none!important}
+</style>
+</head>
+<body><main>
+<img src="icon.png" alt="CITY DRIVE ikonka" width="92" height="92">
+<h1>CITY DRIVE</h1>
+<p>Riverside City · Android<br><strong>46,2 MB</strong> · Yangilangan versiya</p>
+<button id="start" type="button">APK yuklab olish</button>
+<progress id="progress" max="100" value="0" aria-label="Yuklash jarayoni" hidden></progress>
+<p id="status" role="status" aria-live="polite">Chrome brauzerida oching. Yuklash tugamaguncha sahifani yopmang.</p>
+<a id="save" class="download" hidden download="CITY-DRIVE-HUD.apk">APKni telefonga saqlash</a>
+<a class="back" href="../">Brauzerda o‘ynash</a>
+</main>
+<script>
+(() => {
+ 'use strict';
+ const start=document.getElementById('start'),progress=document.getElementById('progress'),status=document.getElementById('status'),save=document.getElementById('save');
+ let downloadUrl;
+ const say=(s,fail=false)=>{status.textContent=s;status.classList.toggle('fail',fail);};
+ const digest=async buffer=>Array.from(new Uint8Array(await crypto.subtle.digest('SHA-256',buffer)),v=>v.toString(16).padStart(2,'0')).join('');
+ async function getPart(part) {
+   for(let attempt=0;attempt<3;attempt++) {
+     try {
+       const res=await fetch(part.path,{cache:attempt?'reload':'default'});
+       if(!res.ok)throw Error('HTTP '+res.status);
+       const chunk=await res.arrayBuffer();
+       if(chunk.byteLength!==part.size)throw Error('Fayl hajmi mos emas');
+       if(globalThis.crypto?.subtle&&await digest(chunk)!==part.sha256)throw Error('Fayl tekshiruvi xato');
+       return chunk;
+     } catch(err) {
+       if(attempt===2)throw err;
+       await new Promise(resolve=>setTimeout(resolve,700*(attempt+1)));
+     }
+   }
+ }
+ start.addEventListener('click',async()=>{
+   start.disabled=true;progress.hidden=false;progress.value=0;save.hidden=true;
+   if(downloadUrl){URL.revokeObjectURL(downloadUrl);downloadUrl=null;}
+   try{
+     say('Yuklash boshlanmoqda…');
+     const r=await fetch('release.json',{cache:'no-cache'});if(!r.ok)throw Error('Versiya ochilmadi');
+     const release=await r.json(),chunks=[];let loaded=0;
+     for(const part of release.parts){
+       say('Yuklanmoqda: '+(loaded/1e6).toFixed(1)+' / '+(release.size/1e6).toFixed(1)+' MB');
+       const chunk=await getPart(part);chunks.push(chunk);loaded+=chunk.byteLength;
+       progress.value=100*loaded/release.size;
+     }
+     if(loaded!==release.size)throw Error('APK to‘liq yuklanmadi');
+     const blob=new Blob(chunks,{type:'application/vnd.android.package-archive'});
+     downloadUrl=URL.createObjectURL(blob);save.href=downloadUrl;save.download=release.name;
+     say('APK tayyor! Quyidagi tugmani bosib telefonga saqlang.');
+     save.hidden=false;start.hidden=true;progress.value=100;
+   }catch(e){
+     say('Yuklash yakunlanmadi. Internetni tekshirib, qaytadan urinib ko‘ring.',true);
+     start.disabled=false;start.textContent='Qayta urinish';
+   }
+ });
+})();
+</script>
+</body>
+</html>

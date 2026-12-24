@@ -1,0 +1,44 @@
+<!doctype html><html lang="uz"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>City Drive 7.0 — kod va xarita</title>
+<style>
+*{box-sizing:border-box}body{margin:0;background:#0d151f;color:#e9edf0;font:16px/1.5 system-ui,sans-serif}main{max-width:1060px;margin:auto;padding:34px 24px 56px}header{display:flex;justify-content:space-between;align-items:center;gap:20px;margin-bottom:22px}header a{color:#f7c52b;text-decoration:none;font-weight:800}h1{font-size:clamp(30px,5vw,54px);line-height:1.02;margin:0 0 12px;letter-spacing:-1px}h2{font-size:22px;margin:24px 0 12px}p{color:#b6c4d0}a{color:#efd27c}button{color:#15202a;background:#f7c52b;border:0;border-radius:8px;padding:12px 17px;font:700 15px system-ui;cursor:pointer}button:disabled{opacity:.55;cursor:wait}.grid{display:grid;grid-template-columns:1.1fr .9fr;gap:24px;align-items:start}.panel{background:#172431;border:1px solid #33485c;padding:20px;border-radius:12px}canvas{width:100%;height:auto;display:block;background:#3c5349;border-radius:8px}.row{display:flex;gap:12px;justify-content:space-between;align-items:center;border-bottom:1px solid #2d4051;padding:12px 0}.row:last-child{border-bottom:0}.row b{display:block;font-size:14px}.row small{color:#9caebf;display:block;font-size:12px}.row a{font-size:13px;white-space:nowrap}.legend{display:flex;flex-wrap:wrap;gap:12px;font-size:13px;margin-top:12px;color:#c9d4dc}.legend i{display:inline-block;width:11px;height:11px;border-radius:2px;margin-right:5px}.stats{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;margin:12px 0}.stats div{padding:10px;background:#223445;border-radius:6px;font-size:12px}.stats b{display:block;font-size:21px;color:#f7c52b}pre{overflow:auto;color:#d4e8f4;padding:14px;background:#0d1722;border-radius:6px}details{padding:12px 0}details a{display:block;font-size:13px;overflow-wrap:anywhere;margin:5px 0}#status{min-height:2em;display:block;color:#b6dec3;margin:12px 0;font-size:14px}ol{padding-left:23px}li{margin:9px 0}@media(max-width:720px){.grid{grid-template-columns:1fr}main{padding:20px 16px}.stats{grid-template-columns:repeat(2,1fr)}}
+</style></head><body><main>
+<header><a href="../">CITY DRIVE 7.0</a><a href="../">O‘yinga qaytish</a></header>
+<h1>Riverside City<br>kod va xarita</h1><p>Original JSON shahar. Xaritani o‘zgartiring yoki barcha kod va modellarni VS Code papkasiga saqlang.</p>
+<div class="grid"><section class="panel"><canvas id="map" width="680" height="590" aria-label="Riverside City xaritasi"></canvas><div class="legend"><span><i style="background:#8797a2"></i>Bino</span><span><i style="background:#58636b"></i>Yo‘l</span><span><i style="background:#5285a3"></i>Daryo</span><span><i style="background:#779969"></i>Park</span><span><i style="background:#e9be69"></i>Ko‘prik</span></div><div class="stats" id="stats"></div></section>
+<section class="panel"><h2 style="margin-top:0">Loyiha fayllari</h2><button id="save">Butun loyihani papkaga saqlash</button><span id="status" role="status">ZIP kerak emas. Chrome yoki Edge'da papka tanlang.</span>
+<div class="row"><div><b>city-map.json</b><small>Binolar, ko‘chalar va parklar</small></div><a href="city-map.json" download>Yuklash</a></div>
+<div class="row"><div><b>city-generator.js</b><small>3D generator va instancing</small></div><a href="city-generator.js" download>Yuklash</a></div>
+<div class="row"><div><b>city-collision.js</b><small>To‘qnashuv va ko‘prik balandligi</small></div><a href="city-collision.js" download>Yuklash</a></div>
+<div class="row"><div><b>city-lighting.js</b><small>Oynalar va ko‘cha chiroqlari</small></div><a href="city-lighting.js" download>Yuklash</a></div>
+<div class="row"><div><b>city-integration.js</b><small>Mavjud o‘yinga ulash</small></div><a href="city-integration.js" download>Yuklash</a></div>
+<div class="row"><div><b>city-lamps.js</b><small>Ko‘cha va park chiroqlari tizimi</small></div><a href="city-lamps.js" download>Yuklash</a></div>
+<div class="row"><div><b>street-lamps.glb</b><small>Uchta Street.Lighting.fbx modeli</small></div><a href="street-lamps.glb" download>Yuklash</a></div>
+<div class="row"><div><b>city-trees.js</b><small>FBX daraxtlarining 3 LOD darajasi</small></div><a href="city-trees.js" download>Yuklash</a></div>
+<div class="row"><div><b>tree.glb</b><small>Tree.fbx modeli + original teksturalar</small></div><a href="tree.glb" download>Yuklash</a></div>
+<div class="row"><div><b>tree-far.png</b><small>Uzoq daraxtlar — FBX modelining renderi</small></div><a href="tree-far.png" download>Yuklash</a></div>
+<div class="row"><div><b>README.txt</b><small>To‘liq qo‘llanma, qadamma-qadam</small></div><a href="README.txt" download>Yuklash</a></div>
+<details><summary>Barcha o‘yin fayllari va modellar</summary><div id="allFiles"></div></details></section></div>
+<h2>VS Code'da ishga tushirish</h2><ol><li>Yuqoridagi tugmadan bo‘sh papkani tanlang.</li><li>VS Code'da o‘sha papkani File → Open Folder orqali oching.</li><li>Terminalda quyidagi buyruqni ishga tushiring:<pre>python -m http.server 8000</pre></li><li>Brauzerda <code>http://localhost:8000</code> ni oching.</li></ol>
+<h2>Xaritani o‘zgartirish</h2><p><a href="city-map.json" download>city-map.json</a> ni VS Code'da tahrirlang. Masalan, bino <code>height</code> qiymati uning balandligini o‘zgartiradi; <code>x</code> va <code>z</code> joylashuvini belgilaydi. O‘yinda JSON yuklash tugmasidan ham foydalanishingiz mumkin.</p>
+<p>To‘liq integratsiya namunasi va testlar <a href="README.txt" download>README.txt</a> da. <a href="test-city.cjs" download>Collision testi</a> · <a href="test-generator.cjs" download>Generator testi</a></p>
+</main><script>
+const status=document.getElementById('status'),btn=document.getElementById('save');
+let files=[];
+async function init(){
+  const [d,m]=await Promise.all([fetch('city-map.json').then(r=>r.json()),fetch('file-list.json').then(r=>r.json())]);files=m;
+  const c=document.getElementById('map'),g=c.getContext('2d'),[x0,z0,x1,z1]=d.bounds,s=Math.min((c.width-30)/(x1-x0),(c.height-30)/(z1-z0)),ox=(c.width-(x1-x0)*s)/2-x0*s,oz=(c.height-(z1-z0)*s)/2-z0*s;
+  const P=(x,z)=>[ox+x*s,oz+z*s],nodes=new Map(d.nodes.map(n=>[n.id,n]));
+  g.fillStyle='#43594b';g.fillRect(0,0,c.width,c.height);
+  g.fillStyle='#779969';for(const p of d.parks)g.fillRect(ox+(p.x-p.width/2)*s,oz+(p.z-p.depth/2)*s,p.width*s,p.depth*s);
+  g.fillStyle='#5285a3';g.beginPath();for(const [x,z] of d.river.points)g.lineTo(...P(x-d.river.width/2,z));for(const [x,z] of [...d.river.points].reverse())g.lineTo(...P(x+d.river.width/2,z));g.closePath();g.fill();
+  for(const r of d.roads){const a=nodes.get(r.from),b=nodes.get(r.to);g.strokeStyle=r.bridge?'#e9be69':'#58636b';g.lineWidth=r.width*s;g.lineCap='square';g.beginPath();g.moveTo(...P(a.x,a.z));g.lineTo(...P(b.x,b.z));g.stroke();}
+  for(const b of d.buildings){g.fillStyle=b.height>60?'#a8b8c4':'#8797a2';g.fillRect(ox+(b.x-b.width/2)*s,oz+(b.z-b.depth/2)*s,b.width*s,b.depth*s);}
+  g.fillStyle='#f7c52b';g.beginPath();g.arc(...P(d.spawn.x,d.spawn.z),5,0,Math.PI*2);g.fill();
+  const stats=document.getElementById('stats');for(const [n,v] of [['Bino',d.buildings.length],['Yo‘l',d.roads.length],['Park',d.parks.length],['Ko‘prik',d.roads.filter(r=>r.bridge).length]]){const el=document.createElement('div'),b=document.createElement('b');b.textContent=v;el.append(b,n);stats.append(el);}
+  const list=document.getElementById('allFiles');for(const f of files){const a=document.createElement('a');a.href='../'+f;a.download=f.split('/').pop();a.textContent=f;list.append(a);}
+}
+btn.onclick=async()=>{
+  if(!window.showDirectoryPicker){status.textContent='Bu brauzer papkaga yozishni qo‘llamaydi. Chrome yoki Edge ishlating, yoki alohida fayllarni yuklang.';return;}
+  try{const dir=await window.showDirectoryPicker({mode:'readwrite',id:'city-drive-7'});btn.disabled=true;let n=0;for(const file of files){status.textContent='Saqlanmoqda: '+n+' / '+files.length+' — '+file;const parts=file.split('/');let sub=dir;for(const p of parts.slice(0,-1))sub=await sub.getDirectoryHandle(p,{create:true});const res=await fetch('../'+file);if(!res.ok)throw Error(file+' topilmadi');const f=await sub.getFileHandle(parts.at(-1),{create:true});const w=await f.createWritable();await w.write(await res.blob());await w.close();n++;}status.textContent='Tayyor! '+n+' fayl papkaga saqlandi. VS Code bilan oching.';}catch(e){status.textContent=e.name==='AbortError'?'Papka tanlanmadi.':'Saqlash to‘xtadi: '+e.message;}finally{btn.disabled=false;}
+};init().catch(e=>{status.textContent=e.message;});
+</script></body></html>
