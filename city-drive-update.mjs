@@ -15,120 +15,286 @@ const urlFor = rel => '/' + rel.split('/').map(encodeURIComponent).join('/');
 const originalHtml = await fs.readFile(path.join(root, 'index.html'), 'utf8');
 if (!/<\/head\s*>/i.test(originalHtml)) throw new Error('index.html: </head> topilmadi');
 
+const GATE_HEAD = '<meta name="city-drive-build" content="__CITY_DRIVE_BUILD__">\n' + String.raw`
+<style>
+html[data-cd-update-gate] #menu{visibility:hidden!important;pointer-events:none!important}
+#cd-update-status{position:fixed;inset:0;z-index:2147483646;display:flex;align-items:center;justify-content:center;padding:max(14px,env(safe-area-inset-top)) max(18px,env(safe-area-inset-right)) max(14px,env(safe-area-inset-bottom)) max(18px,env(safe-area-inset-left));background:linear-gradient(90deg,#08121bf5,#08121bd9),url('/city/menu-hero.webp') center/cover no-repeat;color:#f8fafc;font-family:system-ui,sans-serif;touch-action:none;overscroll-behavior:none}
+#cd-update-status[hidden],#cd-update-status [hidden]{display:none!important}
+.cd-update-card{width:min(480px,94vw);max-height:100%;overflow:auto;text-align:center;display:grid;gap:clamp(10px,3vh,20px);justify-items:center;padding:clamp(15px,4.5vh,30px) clamp(18px,4vw,34px);border:1px solid #c9d5e22e;border-radius:15px;background:#101c29ed;box-shadow:0 16px 54px #0007}
+.cd-update-logo{font:950 italic clamp(26px,5vw,42px)/1 system-ui,sans-serif;letter-spacing:-.055em;white-space:nowrap}.cd-update-logo b{color:#ffd040}
+#cd-update-title{font:800 clamp(19px,4.5vw,27px)/1.14 system-ui;margin:0}
+#cd-update-detail{font:500 clamp(13px,2.7vw,16px)/1.44 system-ui;color:#b7c8da;margin:0;max-width:380px}
+#cd-update-action{width:100%;border:0;border-radius:8px;background:#ffd040;color:#111820;font:800 16px system-ui;padding:13px 20px;min-height:44px;cursor:pointer;touch-action:manipulation}
+#cd-update-action:active{transform:scale(.985)}
+#cd-update-action:focus-visible{outline:3px solid white;outline-offset:3px}
+#cd-update-meter{width:100%;display:flex;align-items:center;gap:10px}
+#cd-update-meter progress{flex:1;min-width:0;accent-color:#ffd040;height:10px}
+#cd-update-meter strong{color:#ffd040;font:800 15px system-ui;min-width:40px;font-variant-numeric:tabular-nums}
+@media(max-height:420px) and (orientation:landscape){.cd-update-card{gap:10px;padding:15px 25px}.cd-update-logo{font-size:27px}#cd-update-title{font-size:20px}#cd-update-detail{font-size:13px}#cd-update-action{min-height:42px;padding:8px 15px}}
+</style>
+<script>setTimeout(()=>{if(!window.__cdGateStarted)document.documentElement.removeAttribute('data-cd-update-gate')},12000)</script>
+`;
+
 const CLIENT = String.raw`
 (() => {
+  const root = document.documentElement;
   const sw = navigator.serviceWorker;
-  if (!sw) return;
-  let reg, timer, lastCheck = 0, changing = false, current = sw.controller;
+  const local = document.querySelector('meta[name="city-drive-build"]')?.content || '';
+  const ACCEPTED = 'city-drive-accepted-release-v1';
+  window.__cdGateStarted = true;
+  if (!sw || !local) { root.removeAttribute('data-cd-update-gate'); return; }
+  let reg, expected = '', approved = false, busy = false, completed = false;
+  let gateOpen = true, known = false, percent = 0, firstInstall = !sw.controller;
+  let current = sw.controller, watchTimer, restartTimer, lastError = false, cycle = 0;
   const seen = new WeakSet();
-  const panel = document.createElement('div');
+  const panel = document.createElement('section');
   panel.id = 'cd-update-status';
-  panel.setAttribute('role', 'status');
-  panel.setAttribute('aria-live', 'polite');
-  panel.style.cssText = 'position:fixed;z-index:2147483646;top:max(7px,env(safe-area-inset-top));left:50%;transform:translateX(-50%);width:max-content;max-width:92vw;display:none;align-items:center;gap:8px;padding:8px 12px;border:1px solid #536678;background:#14202ff5;color:#fff;font:600 12px/1.4 system-ui,sans-serif;border-radius:9px;box-shadow:0 2px 12px #0005;pointer-events:auto';
-  const label = document.createElement('span');
-  const button = document.createElement('button');
-  button.type = 'button';
-  button.style.cssText = 'border:0;background:#f5cb40;color:#17212b;padding:8px 12px;border-radius:6px;font:700 12px system-ui;white-space:nowrap;cursor:pointer';
-  panel.append(label, button);
+  panel.setAttribute('role', 'dialog');
+  panel.setAttribute('aria-modal', 'true');
+  panel.setAttribute('aria-labelledby', 'cd-update-title');
+  panel.innerHTML = '<div class="cd-update-card"><div class="cd-update-logo"><b>CITY</b> DRIVE</div><h1 id="cd-update-title"></h1><p id="cd-update-detail" role="status"></p><div id="cd-update-meter" hidden><progress max="100" value="0" aria-label="Yangilanish yuklanishi"></progress><strong>0%</strong></div><button type="button" id="cd-update-action" hidden></button></div>';
   document.body.append(panel);
-  function show(message, action, handler, hideAfter = 0) {
-    clearTimeout(timer);
-    panel.style.display = 'flex';
-    label.textContent = message;
+  const title = panel.querySelector('h1'), detail = panel.querySelector('p');
+  const meter = panel.querySelector('#cd-update-meter'), bar = meter.querySelector('progress');
+  const amount = meter.querySelector('strong'), button = panel.querySelector('button');
+  const getAccepted = () => { try { return localStorage.getItem(ACCEPTED)||''; } catch (_) { return ''; } };
+  function saveAccepted(version) { if (version) try { localStorage.setItem(ACCEPTED, version); } catch (_) {} }
+  function draw(heading, description, action, handler, showProgress = false) {
+    gateOpen = true;
+    root.setAttribute('data-cd-update-gate','');
+    panel.hidden = false;
+    title.textContent = heading;
+    detail.textContent = description;
+    meter.hidden = !showProgress;
+    bar.value = percent;
+    amount.textContent = percent+'%';
     button.hidden = !action;
-    button.textContent = action || '';
-    button.onclick = handler || null;
-    if (hideAfter) timer = setTimeout(() => panel.style.display = 'none', hideAfter);
+    button.textContent = action||'';
+    button.onclick = handler||null;
   }
-  const ready = () => show('Oflayn o‘ynashga tayyor', null, null, 4500);
-  const retry = () => { lastCheck = 0; if (reg) check(); else location.reload(); };
-  function failed() {
-    if (sw.controller) show('Yangilanish tugamadi. Eski versiya saqlandi.', 'Qayta urinish', retry, 8500);
-    else show('Oflayn fayllar yuklanmadi. Internetni tekshiring.', 'Qayta urinish', retry);
+  function release() {
+    if (known || completed) return;
+    clearTimeout(watchTimer);
+    gateOpen = false;
+    panel.hidden = true;
+    root.removeAttribute('data-cd-update-gate');
+  }
+  function checking() {
+    draw('Yangilanish tekshirilmoqda', 'Iltimos, biroz kuting…');
+  }
+  function progress() {
+    draw(firstInstall ? 'O‘yin fayllari yuklanmoqda' : 'Yangilanmoqda',
+      'Yuklash tugaguncha ilovani yopmang.', null, null, true);
+  }
+  function failure() {
+    if (completed || lastError) return;
+    lastError = true; busy = false; approved = false;
+    clearTimeout(watchTimer);clearTimeout(restartTimer);
+    if (!gateOpen && document.body.classList.contains('play')) return;
+    if (!known && sw.controller && !firstInstall) { release(); return; }
+    draw('Yangilanish tugamadi',
+      'Internet aloqasini tekshirib, qayta urinib ko‘ring. Oldingi versiya saqlangan.',
+      'Qayta urinish', () => startCheck(true));
+  }
+  function finish(version) {
+    if(completed) return;
+    completed=true;known=true;busy=false;percent=100;approved=false;
+    clearTimeout(watchTimer);clearTimeout(restartTimer);
+    saveAccepted(version);
+    draw('Yangilanish muvaffaqiyatli yakunlandi!',
+      'Internetni o‘chirib, o‘yinni qayta oching.',
+      'Qayta ochish', () => location.reload(), true);
+  }
+  function tellVersion(worker) {
+    return new Promise(resolve => {
+      if(!worker || typeof MessageChannel === 'undefined') { resolve(null); return; }
+      const channel = new MessageChannel();
+      let done = false;
+      const end = v => { if(done)return; done=true; clearTimeout(timer);channel.port1.close();resolve(v); };
+      const timer = setTimeout(() => end(null),1800);
+      channel.port1.onmessage = e => end(e.data?.type==='CD_VERSION' && e.data.ready ? e.data.version : null);
+      try { worker.postMessage({type:'CD_GET_VERSION'},[channel.port2]); } catch (_) { end(null); }
+    });
+  }
+  function scheduleWatch() {
+    clearTimeout(watchTimer);
+    if (!busy || completed) return;
+    watchTimer=setTimeout(async()=>{
+      if (completed||!busy) return;
+      if (reg?.waiting) { activate(); return; }
+      if (reg?.installing) { scheduleWatch(); return; }
+      // A deploy edge can still serve the previous worker briefly.
+      try { await reg?.update(); } catch (_) {}
+      if (reg?.waiting) { activate(); return; }
+      if (reg?.installing) { watch(reg.installing); scheduleWatch(); return; }
+      failure();
+    },10000);
+  }
+  function activate() {
+    if(!approved || !reg?.waiting || completed) return;
+    busy=true;percent=Math.max(percent,99);progress();
+    try { reg.waiting.postMessage({type:'CD_ACTIVATE'}); }
+    catch (_) { failure(); return; }
+    clearTimeout(watchTimer);
+    clearTimeout(restartTimer);
+    restartTimer=setTimeout(()=>{ if(!completed) failure(); },30000);
+  }
+  async function beginUpdate() {
+    if(completed||busy)return;
+    approved=true;busy=true;lastError=false;progress();
+    if(reg?.waiting) {activate();return;}
+    if(reg?.installing) {watch(reg.installing);scheduleWatch();return;}
+    // The browser may already have activated an update when the old app
+    // closed. It still requires a visible acknowledgement before entering.
+    const activeVersion=await tellVersion(sw.controller||reg?.active);
+    if(completed)return;
+    if(activeVersion && (expected?expected===activeVersion:activeVersion===local) && (getAccepted()!==activeVersion||activeVersion!==local)) {
+      finish(activeVersion);return;
+    }
+    try {await reg?.update();}catch(_){failure();return;}
+    if(reg?.waiting)activate();
+    else if(reg?.installing){watch(reg.installing);scheduleWatch();}
+    else scheduleWatch();
   }
   function offer() {
-    if (!reg || !reg.waiting || changing) return false;
-    if (!sw.controller) return false;
-    show('Yangi versiya yuklandi.', 'Yangilash', () => {
-      if (!reg.waiting) return;
-      changing = true;
-      show('Yangilanmoqda…');
-      reg.waiting.postMessage({type:'CD_ACTIVATE'});
-      setTimeout(() => {
-        if(changing) { changing = false; offer(); }
-      }, 12000);
-    });
-    return true;
+    if(completed||busy)return;
+    known=true;lastError=false;
+    draw('Yangi versiya mavjud', 'O‘yinga kirishdan oldin yangilang.', 'Yangilash',beginUpdate);
   }
   function watch(worker) {
-    if (!worker || seen.has(worker)) return;
+    if(!worker||seen.has(worker))return;
     seen.add(worker);
-    const update = () => {
-      if (worker.state === 'installed') {
-        if (sw.controller) setTimeout(offer, 100);
-        // First launch is ready only after activation/controllerchange.
-      } else if (worker.state === 'redundant' && !reg?.waiting && !changing) {
-        failed();
+    const update=()=>{
+      if(completed)return;
+      if(worker.state==='installed') {
+        if(!firstInstall) {
+          known=true;
+          if(approved) setTimeout(activate,100);
+          else if(gateOpen||!document.body.classList.contains('play')) offer();
+        }
+      }else if(worker.state==='redundant'){
+        if(approved||firstInstall)failure();
+        else if(known&&gateOpen)offer();
       }
     };
-    worker.addEventListener('statechange', update);
-    update();
+    worker.addEventListener('statechange',update);update();
   }
-  sw.addEventListener('message', event => {
-    const d = event.data || {};
-    if (d.type === 'CD_PROGRESS' && !changing && !reg?.waiting) {
-      show((sw.controller ? 'Yangilanish' : 'Oflayn fayllar') +
-        ' yuklanmoqda: ' + Math.min(100, Math.max(0, d.percent | 0)) + '%');
-    } else if (d.type === 'CD_ERROR') failed();
-  });
-  sw.addEventListener('controllerchange', () => {
-    const previous = current;
-    current = sw.controller;
-    if (previous && previous !== current || changing) {
-      changing = false;
-      // Never mix a new set of scripts/assets with a running old game.
-      location.reload();
-    } else if (current) ready();
-  });
-  async function check() {
-    if (!reg || changing || !navigator.onLine || Date.now() - lastCheck < 15000) return;
-    lastCheck = Date.now();
-    if (offer()) return;
-    try {
-      await reg.update();
-      watch(reg.installing);
-      offer();
-    } catch (_) {
-      if (!sw.controller) failed();
+  function handleWorker() {
+    if(reg?.installing)watch(reg.installing);
+    if(!firstInstall&&(reg?.waiting||reg?.installing)){
+      known=true;
+      if(approved){if(reg.waiting)activate();else scheduleWatch();}
+      else if(gateOpen||!document.body.classList.contains('play'))offer();
+      return true;
     }
+    return false;
   }
-  (async () => {
-    try {
-      reg = await sw.register('/city-drive-sw.js', {scope:'/', updateViaCache:'none'});
-      reg.addEventListener('updatefound', () => {
-        show(sw.controller ? 'Yangilanish tekshirilmoqda…' : 'Oflayn fayllar tayyorlanmoqda…');
-        watch(reg.installing);
+  sw.addEventListener('message',event=>{
+    const d=event.data||{};
+    if(d.type==='CD_PROGRESS'&&!completed){
+      if(!firstInstall&&!reg?.installing&&!reg?.waiting&&!known)return;
+      percent=Math.max(percent,Math.max(0,Math.min(100,d.percent|0)));
+      if(approved||firstInstall)progress();
+    }else if(d.type==='CD_ERROR'&&(approved||firstInstall))failure();
+  });
+  sw.addEventListener('controllerchange',async()=>{
+    const before=current;current=sw.controller;
+    if(!current||completed)return;
+    const newVersion=await tellVersion(current);
+    if(!newVersion){failure();return;}
+    if(before||newVersion!==local||approved) {
+      // Another tab may have activated the release. Still ask before
+      // entering, unless the user already accepted it in this browser.
+      firstInstall=false;expected=newVersion;
+      if(approved||getAccepted()===newVersion)finish(newVersion);
+      else {busy=false;offer();}
+      return;
+    }
+    // First-ever installation with no older release.
+    firstInstall=false;busy=false;
+    saveAccepted(newVersion);known=false;release();
+  });
+  async function serverVersion() {
+    if(!navigator.onLine)return null;
+    const controller=new AbortController();
+    const deadline=setTimeout(()=>controller.abort(),6500);
+    try{
+      const response=await fetch('/city-drive-release.json?t='+Date.now(),{
+        cache:'no-store',credentials:'same-origin',signal:controller.signal
       });
-      if (reg.installing) {
-        show(sw.controller ? 'Yangilanish tayyorlanmoqda…' : 'Oflayn fayllar tayyorlanmoqda…');
-        watch(reg.installing);
-      } else if (!offer()) {
-        if (!sw.controller && reg.active?.state === 'activated') ready();
-        else if (!sw.controller) show('Oflayn fayllar tayyorlanmoqda…');
-        check();
+      if(!response.ok)return null;
+      const answer=await response.json();
+      return /^[a-f0-9]{24}$/.test(answer.version)?answer.version:null;
+    }catch(_){return null;}finally{clearTimeout(deadline);}
+  }
+  async function startCheck(retry=false){
+    if(completed)return;
+    const id=++cycle;
+    lastError=false;busy=false;approved=false;percent=0;
+    clearTimeout(watchTimer);clearTimeout(restartTimer);
+    checking();
+    // The version endpoint is never served from the offline cache.
+    const latestPromise=serverVersion();
+    try{
+      if(!reg)reg=await sw.getRegistration('/')||await sw.register('/city-drive-sw.js',{scope:'/',updateViaCache:'none'});
+      if(id!==cycle||completed)return;
+      if(!reg.__cdWatching){
+        reg.__cdWatching=true;
+        reg.addEventListener('updatefound',()=>{
+          if(completed)return;
+          if(firstInstall){watch(reg.installing);if(!lastError)progress();}
+          else handleWorker();
+        });
       }
-      window.addEventListener('online', () => { lastCheck = 0; check(); });
-      document.addEventListener('visibilitychange', () => { if (!document.hidden) check(); });
-      setInterval(() => { if (!document.hidden) check(); }, 300000);
-      // Request durable storage where supported; failure is harmless.
-      document.addEventListener('pointerdown', () => {
-        try { navigator.storage?.persist?.()?.catch(() => {}); } catch (_) {}
-      }, {once:true, passive:true});
-    } catch (_) {
-      if (!sw.controller) failed();
+      const latest=await latestPromise;
+      if(id!==cycle||completed)return;
+      expected=latest||expected;
+      if(firstInstall&&!sw.controller){
+        // A hard reload can bypass an existing controller. Don't leave
+        // the user stuck waiting for an installation that already finished.
+        if(reg.active&&!reg.installing){
+          const activeVersion=await tellVersion(reg.active);
+          if(activeVersion){finish(activeVersion);return;}
+        }
+        if(!navigator.onLine){failure();return;}
+        busy=true;progress();watch(reg.installing);
+        if(!reg.installing&&!reg.active)try{await reg.update();watch(reg.installing);if(!reg.installing&&!reg.active)failure();}catch(_){failure();}
+        return;
+      }
+      if(firstInstall&&sw.controller){
+        const activeVersion=await tellVersion(sw.controller);
+        if(completed||id!==cycle)return;
+        if(activeVersion===local&&(!latest||latest===local)){
+          firstInstall=false;saveAccepted(local);known=false;release();return;
+        }
+        firstInstall=false;
+      }
+      known=Boolean(latest&&latest!==local)||Boolean(reg.waiting||reg.installing)||getAccepted()!==local;
+      // A normal offline launch of an already accepted build is not blocked.
+      if(known){
+        offer();handleWorker();return;
+      }
+      release();
+    }catch(_){
+      const latest=await latestPromise;
+      if(id!==cycle||completed)return;
+      if(latest&&latest!==local){expected=latest;known=true;}
+      if(sw.controller&&!known){release();return;}
+      failure();
     }
-  })();
+  }
+  const atMenu=()=>!document.body.classList.contains('play');
+  window.addEventListener('online',()=>{
+    if(!completed&&!busy&&(gateOpen||atMenu()))startCheck();
+  });
+  document.addEventListener('visibilitychange',()=>{
+    if(document.hidden||completed||busy||!atMenu()||!navigator.onLine)return;
+    if(!known)startCheck();
+  });
+  document.addEventListener('pointerdown',()=>{
+    try { navigator.storage?.persist?.()?.catch(()=>{}); } catch (_) {}
+  },{once:true,passive:true});
+  startCheck();
 })();
 `;
 
@@ -192,7 +358,7 @@ self.addEventListener('install', event => event.waitUntil((async () => {
   async function progress(bytes) {
     done += bytes;
     const percent = total ? Math.min(100, Math.floor(done/total*100)) : 100;
-    if (percent !== lastPercent) { lastPercent = percent; await tell('CD_PROGRESS',{percent}); }
+    if (percent !== lastPercent) { lastPercent = percent; await tell('CD_PROGRESS',{percent,version:VERSION}); }
   }
   async function download() {
     while (!error && pos < FILES.length) {
@@ -228,6 +394,13 @@ self.addEventListener('install', event => event.waitUntil((async () => {
   }
 })()));
 self.addEventListener('message', event => {
+  if(event.data?.type==='CD_GET_VERSION'&&event.ports?.[0]){
+    event.waitUntil((async()=>{
+      const ready=Boolean(await metadata(await caches.open(CACHE)));
+      event.ports[0].postMessage({type:'CD_VERSION',version:VERSION,ready});
+    })());
+    return;
+  }
   if (event.data?.type === 'CD_ACTIVATE') event.waitUntil((async () => {
     if (await metadata(await caches.open(CACHE))) await self.skipWaiting();
   })());
@@ -324,7 +497,8 @@ for (const dir of ['assets','city','download']) {
   catch (e) { if (e.code !== 'ENOENT' || dir !== 'download') throw e; }
 }
 const clientName = 'city-drive-update-client.js';
-const injectedHtml = originalHtml.replace(/<\/head\s*>/i, '<script defer src="/'+clientName+'"></script>\n</head>');
+const injectedHtml = originalHtml.replace(/<html(?=\s|>)/i,'<html data-cd-update-gate')
+  .replace(/<\/head\s*>/i,GATE_HEAD+'\n<script defer src="/'+clientName+'"></script>\n</head>');
 async function emit(rel, content) {
   const bytes = Buffer.from(content);
   await fs.writeFile(path.join(out,rel), bytes);
@@ -334,6 +508,16 @@ await emit('index.html',injectedHtml);
 await emit(clientName,CLIENT);
 files.sort((a,b) => a.url < b.url ? -1 : a.url > b.url ? 1 : 0);
 const version = hash(JSON.stringify(files) + WORKER).slice(0,24);
+// The version derives from the template (before its self-reference is filled).
+// Cache integrity hashes always cover the final emitted HTML bytes.
+const finalHtml = injectedHtml.replace('__CITY_DRIVE_BUILD__',version);
+const htmlBytes = Buffer.from(finalHtml);
+await fs.writeFile(path.join(out,'index.html'),htmlBytes);
+const htmlEntry = files.find(f=>f.url==='/index.html');
+Object.assign(htmlEntry,{sha:hash(htmlBytes),bytes:htmlBytes.length});
+await fs.writeFile(path.join(out,'city-drive-release.json'),JSON.stringify({
+  version,files:files.length,bytes:files.reduce((sum,f)=>sum+f.bytes,0)
+})+'\n');
 await fs.writeFile(path.join(out,'city-drive-sw.js'), 'const VERSION = '+JSON.stringify(version)+';\nconst FILES = '+JSON.stringify(files)+';\n'+WORKER);
 console.log('CITY DRIVE version:', version);
 console.log('Offline files:', files.length, '|', (files.reduce((sum,f) => sum+f.bytes,0)/1048576).toFixed(2), 'MiB');
