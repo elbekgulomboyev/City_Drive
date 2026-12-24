@@ -10,11 +10,21 @@ const THUMBS={
 };
 function layout(h){
  if(!h)return null;
- const width=Math.min(h.w-h.split-.8,h.gate.width-.55),length=h.d-1.1;
- if(width<4||length<5)return null;
- const x=h.gate.x;
- return {repair:{id:'repair',x,z:h.z-h.d/2,width,length,color:0xffcb55,label:'TA’MIRLASH'},
-         exchange:{id:'exchange',x,z:h.z+h.d/2,width,length,color:0x65c7fa,label:'AVTOSALON / GARAJ'}};
+ // Small walk-up service points along the garage's inner dividing wall.
+ // Neither marker occupies the central driving lane or the doorway.
+ const size=1.8,gap=.7,x=h.x+h.split+1.48;
+ if(h.w-h.split<5||h.d<6)return null;
+ const z=h.z+h.d*.20;
+ const margin=.23;
+ const parking={x:h.x+(h.split+h.w)/2,z:h.z,
+   width:h.w-h.split-2*margin,length:2*h.d-2*margin};
+ const pad=(id,at,color,label)=>({id,x,z:at,width:size,length:size,color,label,parking});
+ const repair=pad('repair',z,0xffcb55,'TA’MIRLASH');
+ const exchange=pad('exchange',z+size+gap,0x65c7fa,'AVTOSALON / GARAJ');
+ // Keep the original vehicle parking position separate from the little
+ // interaction point. A newly purchased car must never spawn on a player.
+ exchange.spawn={...h.car};
+ return {repair,exchange};
 }
 function contains(zone,p,margin=0){
  return !!zone&&!!p&&Math.abs(p.x-zone.x)<=zone.width/2+margin&&Math.abs(p.z-zone.z)<=zone.length/2+margin&&(p.y??0)<2.8;
@@ -22,16 +32,18 @@ function contains(zone,p,margin=0){
 function fits(zone,c){
  const p=c?.g?.position,m=c?.m;
  if(!zone||!p||!m||c.g.visible===false||(p.y??0)>1.5)return false;
+ const bay=zone.parking||zone;
  const a=c.h??c.g.rotation?.y??0,cs=Math.abs(Math.cos(a)),sn=Math.abs(Math.sin(a));
- return Math.abs(p.x-zone.x)+cs*m.W/2+sn*m.L/2<=zone.width/2+.08 &&
-   Math.abs(p.z-zone.z)+sn*m.W/2+cs*m.L/2<=zone.length/2+.08;
+ return Math.abs(p.x-bay.x)+cs*m.W/2+sn*m.L/2<=bay.width/2+.08 &&
+   Math.abs(p.z-bay.z)+sn*m.W/2+cs*m.L/2<=bay.length/2+.08;
 }
 const stopped=c=>!!c&&Math.abs(c.speed||0)<=.65&&!root.CityVehicleJump?.airborne?.(c);
 const repairCost=health=>Math.ceil(Math.max(0,Math.min(100,100-(Number.isFinite(health)?health:100))))*PRICE_PER_DAMAGE;
 function nearbyCar(zone,state,ownedOnly=false){
  const p=state.player,eco=root.CityEconomy;
  return (state.cars||[]).filter(c=>fits(zone,c)&&stopped(c)&&(!ownedOnly||(!c.fromTraffic&&eco?.owns(c.m.n))))
-   .sort((a,b)=>Math.hypot(a.g.position.x-p.x,a.g.position.z-p.z)-Math.hypot(b.g.position.x-p.x,b.g.position.z-p.z))[0]||null;
+   .sort((a,b)=>(ownedOnly?Number(b.m.n===state.selected)-Number(a.m.n===state.selected):0)||
+     Math.hypot(a.g.position.x-p.x,a.g.position.z-p.z)-Math.hypot(b.g.position.x-p.x,b.g.position.z-p.z))[0]||null;
 }
 function status(zones,state){
  if(!zones||!state||state.blocked)return null;
@@ -39,10 +51,10 @@ function status(zones,state){
  const zone=[zones.repair,zones.exchange].find(z=>contains(z,pos));
  if(!zone)return null;
  if(state.driving&&(!fits(zone,state.vehicle)||!stopped(state.vehicle)))
-   return {zone,car:null,enabled:false,message:'Mashinani zona ichida to‘xtating'};
+   return {zone,car:null,enabled:false,message:'Mashinani garaj ichida to‘xtating'};
  if(zone.id==='repair'){
    const car=state.driving?state.vehicle:nearbyCar(zone,state);
-   return {zone,car,enabled:!!car,message:car?'Avtomobilni ta’mirlash':'Avtomobilni zona ichiga qo‘ying'};
+   return {zone,car,enabled:!!car,message:car?'Avtomobilni ta’mirlash':'Avtomobilni garajga qo‘ying'};
  }
  if(state.taxiActive)return {zone,car:null,enabled:false,message:'Avval taksi buyurtmasini tugating'};
  if(state.driving&&(state.vehicle.fromTraffic||!root.CityEconomy?.owns(state.vehicle.m.n)))
@@ -54,12 +66,12 @@ function decorate(T,h,parent){
  const group=new T.Group();group.name='Garaj xizmat zonalari';parent.add(group);
  for(const z of Object.values(zones)){
    const x=z.x-h.x,zz=z.z-h.z;
-   const tint=new T.MeshBasicMaterial({color:z.color,transparent:true,opacity:.14,depthWrite:false});
+   const tint=new T.MeshBasicMaterial({color:z.color,transparent:true,opacity:.24,depthWrite:false});
    const fill=new T.Mesh(new T.PlaneGeometry(z.width,z.length),tint);
    fill.rotation.x=-Math.PI/2;fill.position.set(x,.069,zz);group.add(fill);
    const line=new T.MeshBasicMaterial({color:z.color});
    const add=(w,d,px,pz)=>{const mesh=new T.Mesh(new T.PlaneGeometry(w,d),line);mesh.rotation.x=-Math.PI/2;mesh.position.set(px,.075,pz);group.add(mesh);};
-   const t=.10;for(const side of [-1,1]){
+   const t=.075;for(const side of [-1,1]){
      add(z.width,t,x,zz+side*z.length/2);add(t,z.length,x+side*z.width/2,zz);
    }
    if(root.document?.createElement&&T.CanvasTexture){
@@ -70,8 +82,8 @@ function decorate(T,h,parent){
        ctx.fillStyle='#'+z.color.toString(16).padStart(6,'0');ctx.fillRect(0,0,12,144);
        ctx.font='bold 54px sans-serif';ctx.fillText(z.label,34,91);
        const texture=new T.CanvasTexture(canvas);if(T.sRGBEncoding)texture.encoding=T.sRGBEncoding;
-       const sign=new T.Mesh(new T.PlaneGeometry(3.65,.69),new T.MeshBasicMaterial({map:texture}));
-       sign.position.set(h.split+.17,2.18,zz);sign.rotation.y=Math.PI/2;group.add(sign);
+       const sign=new T.Mesh(new T.PlaneGeometry(2.15,.40),new T.MeshBasicMaterial({map:texture}));
+       sign.position.set(h.split+.17,1.97,zz);sign.rotation.y=Math.PI/2;group.add(sign);
        // Billboard icons float above each marked bay, below the garage roof.
        if(T.Sprite&&T.SpriteMaterial){
          const icon=root.document.createElement('canvas');icon.width=icon.height=128;
@@ -95,7 +107,7 @@ function decorate(T,h,parent){
            }
            const iconTexture=new T.CanvasTexture(icon);if(T.sRGBEncoding)iconTexture.encoding=T.sRGBEncoding;
            const sprite=new T.Sprite(new T.SpriteMaterial({map:iconTexture,transparent:true,depthWrite:false}));
-           sprite.name=z.id==='repair'?'Ta’mirlash ikonkasi':'Avtosalon ikonkasi';sprite.position.set(x,2.62,zz);sprite.scale.set(.78,.78,1);group.add(sprite);
+           sprite.name=z.id==='repair'?'Ta’mirlash ikonkasi':'Avtosalon ikonkasi';sprite.position.set(x,2.42,zz);sprite.scale.set(.92,.92,1);group.add(sprite);
          }
        }
      }
@@ -112,10 +124,11 @@ function bind(adapter){
  const money=v=>root.CityEconomy.money(v);
  function current(){return status(adapter.zones,adapter.state());}
  function tick(){
-   if(open){prompt.hidden=true;return;}
-   if(root.cityEconomyPaused||doc.body.classList.contains('city-return-open')||doc.documentElement.hasAttribute('data-cd-update-gate')){prompt.hidden=true;return;}
+   if(open){prompt.hidden=true;doc.body.classList.remove('city-home-service-near');return;}
+   if(root.cityEconomyPaused||doc.body.classList.contains('city-return-open')||doc.documentElement.hasAttribute('data-cd-update-gate')){prompt.hidden=true;doc.body.classList.remove('city-home-service-near');return;}
    shown=current();
    prompt.hidden=!shown;
+   doc.body.classList.toggle('city-home-service-near',!!shown);
    if(!shown)return;
    prompt.dataset.kind=shown.zone.id;
    hint.textContent=shown.zone.label+' · '+shown.message;
@@ -128,7 +141,7 @@ function bind(adapter){
    const state=adapter.state(),eco=root.CityEconomy;
    balance.textContent=money(eco.snapshot().balance);
    body.replaceChildren();
-   const here=current();if(!here||here.zone.id!==zoneId||!here.enabled){say('Xizmat zonasiga qayting.');return;}
+   const here=current();if(!here||here.zone.id!==zoneId||!here.enabled){if(notice.hidden)say('Xizmat zonasiga qayting.');return;}
    if(zoneId==='repair'){
      const car=here.car,hp=root.CityDamage.health(car),cost=repairCost(hp),can=eco.snapshot().balance>=cost;
      const box=doc.createElement('div');box.className='home-repair-summary';
@@ -165,7 +178,7 @@ function bind(adapter){
    if(open||root.cityEconomyPaused||doc.body.classList.contains('city-return-open')||doc.documentElement.hasAttribute('data-cd-update-gate'))return;
    const s=current();if(!s?.enabled)return;
    zoneId=s.zone.id;open=true;root.cityEconomyPaused=true;doc.body.classList.add('city-home-service-open');
-   root.cityMissionPause?.();dialog.hidden=false;prompt.hidden=true;
+   root.cityMissionPause?.();dialog.hidden=false;prompt.hidden=true;doc.body.classList.remove('city-home-service-near');
    title.textContent=zoneId==='repair'?'Garaj · Ta’mirlash':'Garaj · Avtosalon';say('');render();closeButton.focus?.();
  }
  function close(){
