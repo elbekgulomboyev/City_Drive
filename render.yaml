@@ -1,0 +1,14 @@
+# Keep the existing CITY DRIVE Static Site unchanged.
+# This Blueprint provisions only the additional, ephemeral multiplayer server.
+services:
+  - type: web
+    name: city-drive-multiplayer
+    runtime: node
+    plan: free
+    rootDir: multiplayer-server
+    buildCommand: npm ci --omit=dev
+    startCommand: npm start
+    healthCheckPath: /health
+    envVars:
+      - key: ALLOWED_ORIGINS
+        value: https://city-drive-7sw7.onrender.com

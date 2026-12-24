@@ -19,7 +19,7 @@ function setupImport(){
   });
 }
 async function create({THREE,quality='auto',url='city/city-map.json?v=10.5'}){
-  if(!selected)return root.CityGenerator.load(url,THREE,quality);
+  if(!selected||root.CityMultiplayer?.joining())return root.CityGenerator.load(url,THREE,quality);
   const [trees,lamps,signals]=await Promise.all([root.CityTrees.load(THREE),root.CityLamps.load(THREE),root.CitySignals.load(THREE)]);
   return root.CityGenerator.generate(selected,THREE,quality,trees,lamps,signals);
 }

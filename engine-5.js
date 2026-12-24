@@ -215,6 +215,15 @@
    const home=generated.home.layout,selected=personalCars.find(c=>c.m.n===startingCarName)||personalCars[0];
    if(selected){const q=home.car;selected.speed=0;selected.h=q.heading;selected.g.rotation.set(0,q.heading,0);selected.g.position.set(q.x,gh(q.x,q.z),q.z);selected.g.visible=true;}
    P.set(home.spawn.x,gh(home.spawn.x,home.spawn.z),home.spawn.z);pa=yaw=home.spawn.heading;generated.home.door.reset();
+   if(selected&&window.CityMultiplayer?.joining()){
+    const slot=window.CityMultiplayer.slot(),x=-375+slot*9,z=-99,heading=Math.PI/2;
+    const poly=CityPhysics.transform(CityPhysics.carShape(selected,THREE),x,z,heading);
+    const walker={x,z:z+2.65};
+    if(!worldCarBlocked(poly)&&!collideCity(walker,.35)){
+     selected.h=heading;selected.g.rotation.set(0,heading,0);selected.g.position.set(x,gh(x,z),z);
+     P.set(walker.x,gh(walker.x,walker.z),walker.z);pa=yaw=heading;
+    }
+   }
   }
   settleWalker();P.y=gh(P.x,P.z);me.position.copy(P);pit=.30;
   const cp=generated?.home?.cameraProfile(P,false,5.8,pit,1.6)||{dist:5.8,elev:pit,hg:1.6};
@@ -571,6 +580,7 @@
   for(const c of cars){if(!c.g.visible)continue;const u=x+(c.g.position.x-P.x)*scale,v=y+(c.g.position.z-P.z)*scale;if(u>3&&u<size-3&&v>3&&v<size-3){mm.fillStyle='#8fe6cf';mm.beginPath();mm.arc(u,v,big?3:4,0,Math.PI*2);mm.fill()}}
   if(police)for(const a of police.patrols){const u=x+(a.p.x-P.x)*scale,v=y+(a.p.z-P.z)*scale;if(u>3&&u<size-3&&v>3&&v<size-3){mm.fillStyle=a.pursuit?'#ff414d':'#63aaff';mm.beginPath();mm.arc(u,v,big?3.5:4,0,Math.PI*2);mm.fill();}}
   window.CityTaxi?.drawMap(mm,taxi,P,x,y,scale,size,big);
+  window.CityMultiplayer?.drawMap(mm,P,x,y,scale,size,big);
   mm.save();mm.translate(x,y);mm.rotate(-(mode==='car'?cur.h:pa)+Math.PI);mm.fillStyle='#f7c52b';mm.strokeStyle='#14222c';mm.lineWidth=1.5;mm.beginPath();mm.moveTo(0,-11);mm.lineTo(7,7);mm.lineTo(0,4);mm.lineTo(-7,7);mm.closePath();mm.fill();mm.stroke();mm.restore();
   mm.fillStyle='white';mm.font='bold 13px sans-serif';mm.fillText('N',size/2-5,17);if(big){mm.font='bold 18px sans-serif';mm.fillText(mapTitle.toUpperCase()+(procedural?' • JSON':' • OSM'),16,30)}
  };
@@ -766,8 +776,9 @@
    await prepare();await combatAssets;display(mapTitle+(procedural?' 10.1':' 6.0 LITE'),'Shahar va boshqaruv tayyorlanmoqda...',93);await sleep();
    hideOldCity();city=new THREE.Group();scene.add(city);if(procedural){window.cityBridgeLayout=generated.layout;window.citySkidMarks=CityDrift.createMarks(THREE);city.add(window.citySkidMarks.mesh);city.add(generated.group);generated.setNight(night);$('dayState').hidden=false;$('autoDay').hidden=false;}else{const ground=new THREE.Mesh(new THREE.PlaneGeometry(25000,25000),photo?new THREE.MeshBasicMaterial({color:0x526776}):mats.ground);ground.rotation.x=-Math.PI/2;ground.position.y=photo?-4.8:-.02;if(ground.material.map)ground.material.map.repeat.set(2500,2500);ground.receiveShadow=true;city.add(ground);}
    oldStart();MAPM=2;const initialTime=window.CitySettings?.get('time')||'day';autoDay=procedural&&initialTime==='auto';setNight(initialTime==='night');$('autoDay').textContent=(M?'':'T · ')+(autoDay?'AUTO: ON':'AUTO: OFF');if(photo)R.shadowMap.enabled=false;window.cityBounds=data.bounds;LX=Math.max(Math.abs(data.bounds[0]),Math.abs(data.bounds[2]));LZ=Math.max(Math.abs(data.bounds[1]),Math.abs(data.bounds[3]));document.body.classList.add('realmap');document.body.classList.toggle('procedural-map',procedural);placeCars();initHomeServices();respawnPoint={x:P.x,z:P.z,heading:pa};for(const c of cars)if(c.g.visible)CityPhysics.fitCarGround(c,THREE,gh);updateChunks(true);if(photo){display('HELSINKI 6.0 LITE','Haqiqiy 3D teksturalar yuklanmoqda...',96);await Promise.all([...photoPending]);if(!chunks.get(lastChunk)?.hi&&!chunks.get(lastChunk)?.lo)throw Error('Boshlang‘ich fotomesh yuklanmadi');}initTraffic();initTaxi();initShadows();weather?.set(window.CitySettings?.get('weather')||'clear');tickShadows();running=true;minimap();$('info').textContent=pname+' · '+mapTitle+(procedural?' · 10.1':' 6.0 LITE');$('street').textContent=mapTitle+' markazi';scene.fog.near=procedural?180:photo?180:110;scene.fog.far=($('quality').value==='sharp'?'low':$('quality').value)==='low'?500:750;if(procedural){R.toneMappingExposure=1.08;sun.shadow.mapSize.set(M?1024:2048,M?1024:2048);R.shadowMap.needsUpdate=true;}window.cityRefreshQuality?.();$('credits').textContent=procedural?'CITY DRIVE · Original JSON xarita':photo?'© City of Helsinki 2017 · CC BY 4.0 / OSM © contributors':'© OpenStreetMap contributors · ODbL';{const logo=document.querySelector('#hud .logo');logo.innerHTML='<b>CITY</b> ';logo.append(document.createTextNode(String(mapTitle).toUpperCase()));}
+   if(procedural)window.CityMultiplayer?.attach(THREE,scene,{car:n=>cars.find(c=>c.m.n===n&&!c.fromTraffic)?.g||cars.find(c=>c.m.n===n)?.g||cars.find(c=>c.m.n==='Nissan 180MX 1994')?.g,walker:()=>pedAssets[0]?CityPedestrians.create(THREE,pedAssets[0],0):null});
    $('loadPane').hidden=true;toast(procedural?'Riverside City · kunlik missiyalar va taksi':photo?'Helsinki 3D · haqiqiy fotomodel':'Haqiqiy Guliston xaritasi tayyor');
-  }catch(e){console.error(e);$('loadPane').hidden=true;$('assetStatus').textContent='Xarita ochilmadi. Eski xaritadan foydalaning.';$('go').disabled=$('go2').disabled=$('goGul').disabled=$('goHel').disabled=false}
+  }catch(e){window.CityMultiplayer?.fail();console.error(e);$('loadPane').hidden=true;$('assetStatus').textContent='Xarita ochilmadi. Eski xaritadan foydalaning.';$('go').disabled=$('go2').disabled=$('goGul').disabled=$('goHel').disabled=false}
   loading=false;window.cityLoading=false;
  }
  $('go').onclick=()=>startReal('json');$('goHel').onclick=()=>startReal(true);$('goGul').onclick=()=>startReal(false);$('go2').onclick=()=>{if(!loading&&!started)oldStart()};
@@ -806,6 +817,7 @@
  weatherButton?.addEventListener('click',cycleWeather);addEventListener('keydown',e=>{if(e.code==='KeyV'&&!e.repeat)cycleWeather();});
  let lastWeather=null;
  window.cityAnimationFrame=dt=>{
+  if(running&&procedural){const driving=mode==='car'&&cur,p=driving?cur.g.position:P;window.CityMultiplayer?.tick(dt,{x:p.x,y:p.y,z:p.z,h:driving?cur.h:pa,mode:driving?'car':'walk',car:driving?cur.m.n:'',speed:driving?cur.speed:0});}
   if(playerDown){playerDown.t+=dt;me.rotation.x=-Math.PI/2*window.CityAnimations.smooth(playerDown.t/.7);me.position.y=playerDown.y+Math.sin(-me.rotation.x)*.12;}
   if(riseClock>0){riseClock=Math.max(0,riseClock-dt);window.cityRisePose=riseClock/.9;}else window.cityRisePose=0;
   const effect=weather?.tick(dt,P,cam);if(flashPane)flashPane.style.opacity=String(effect?.flash||0);

@@ -1,0 +1,23 @@
+/* Small, accessible online room panel and a non-overlapping game indicator. */
+#mpFields,#mpRoom{display:grid;gap:9px}
+#mpFields[hidden],#mpRoom[hidden],#mpInvite[hidden],#mpHud[hidden]{display:none!important}
+#menu #menuMultiplayer input{width:100%;min-width:0;min-height:40px;padding:9px 11px;font:650 14px/1.2 system-ui;color:#eef4fa;background:#0b1521;border:1px solid #7c91a96b;border-radius:7px;user-select:text;-webkit-user-select:text;touch-action:manipulation}
+#menu #menuMultiplayer button{width:100%;min-width:0;min-height:40px;padding:8px 10px;border:1px solid #869cb66b;border-radius:7px;background:#243747;color:#e8f0f8;font:800 12px/1.2 system-ui;cursor:pointer;touch-action:manipulation}
+#menu #menuMultiplayer button.mp-primary{background:#ffd040;color:#13202a;border-color:#ffd040}
+#menu #menuMultiplayer button:disabled{opacity:.45;cursor:wait}
+.mp-join{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+#mpCode{text-transform:uppercase;letter-spacing:.12em}
+.mp-code-box{display:flex;align-items:center;justify-content:space-between;background:#172c3b;border:1px solid #6cc4e987;padding:12px;border-radius:8px}
+.mp-code-box small{display:block;font:750 10px system-ui;color:#b7dce9;letter-spacing:.13em}
+.mp-code-box strong{font:900 26px/1.2 system-ui;letter-spacing:.14em;color:#ffd040}
+#mpCount{font-weight:800;color:#98deff}
+#mpRoster{list-style:none;max-height:105px;overflow:auto;display:grid;gap:4px;padding:0;touch-action:pan-y}
+#mpRoster li{padding:6px 9px;border-radius:5px;background:#1a2a38;color:#e1edf5;font:650 12px/1.2 system-ui;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+#menu #mpStatus{font-size:12px;color:#a6c5d9}
+#menu #mpStatus.mp-error{color:#ffb2a7}
+#mpHud{display:none}
+body.play:not(.mapbig):not(.defeated) #mpHud{display:flex;align-items:center;gap:5px;position:fixed;left:12px;top:63px;max-width:150px;z-index:4;padding:3px 5px 3px 8px;border-radius:6px;background:#102c3de6;color:#a8e3ff;border:1px solid #5abffa88;font:750 10px/1.2 system-ui;pointer-events:auto}
+body.m.play #mpHud{left:var(--hud-left);top:calc(var(--hud-top) + 43px)}
+#mpHudText{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+#mpDisconnect{color:#ddecf6;background:#203a4b;border:1px solid #93b6c755;border-radius:4px;width:23px;height:23px;flex:none;font:700 17px/1 system-ui;cursor:pointer;touch-action:manipulation}
+@media(max-height:420px) and (orientation:landscape){#mpFields,#mpRoom{gap:6px}#menu #menuMultiplayer input,#menu #menuMultiplayer button{min-height:34px;padding:6px 8px}#mpRoster{max-height:68px}.mp-code-box{padding:7px 10px}}

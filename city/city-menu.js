@@ -9,7 +9,7 @@ const settingFields=root.CitySettings?.bind(doc,quality)||[],economy=root.CityEc
 const sections=[
  ['Settings','Sozlamalar',[quality,...settingFields]],['Controls','Boshqaruv',[]],
  ['Garage','Garaj',[]],['Tuning','Tuning',[]],['Missions','Missiyalar',economy?.menuFields()||[]],
- ['Shop','Avtosalon',[]],['Multiplayer','Multiplayer',[]],['Profile','Profil',[name]]
+ ['Shop','Avtosalon',[]],['Multiplayer','Multiplayer',['mpServer','mpName','mpCreate','mpCode','mpJoin','mpCopy','mpInvite','mpLeave','mpStart'].map(el).filter(Boolean)],['Profile','Profil',[name]]
 ].map(([key,title,fields])=>({title,fields,button:el('open'+key),view:el('menu'+key)}));
 const readStore=key=>{try{return root.localStorage.getItem(key);}catch(e){return null;}};
 const saveStore=(key,value)=>{try{root.localStorage.setItem(key,String(value));}catch(e){}};
@@ -42,7 +42,7 @@ doc.addEventListener('keydown',e=>{
  if(panel.hidden)return;
  if(e.key==='Escape'){e.preventDefault();dismiss();}
  if(e.key==='Tab'){
-  const buttons=[close,...(activeSection?.title==='Garaj'?garageButtons:(activeSection?.fields||[]))].filter(b=>!b.disabled);
+  const buttons=[close,...(activeSection?.title==='Garaj'?garageButtons:(activeSection?.fields||[]))].filter(b=>!b.disabled&&!b.closest?.('[hidden]'));
   const i=buttons.indexOf(doc.activeElement);
   const next=i<0?(e.shiftKey?buttons.length-1:0):(i+(e.shiftKey?-1:1)+buttons.length)%buttons.length;
   e.preventDefault();buttons[next].focus();

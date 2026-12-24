@@ -1,4 +1,4 @@
-<!DOCTYPE html><html lang="uz" data-cd-boot-total="37"><head><meta charset="utf-8">
+<!DOCTYPE html><html lang="uz" data-cd-boot-total="38"><head><meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
 <title>CITY DRIVE — Riverside City</title>
 <style>
@@ -177,6 +177,7 @@ button.home-zone-primary{background:#ffd040;border-color:#ffd040;color:#15212b}
  #homeServiceOpen{padding:7px 11px}
 }
 </style>
+<link rel="stylesheet" href="city/city-multiplayer.css?v=1">
 </head><body>
 <section id="bootPane" aria-label="O‘yin yuklanmoqda">
  <div class="cd-load-card">
@@ -281,7 +282,22 @@ button.home-zone-primary{background:#ffd040;border-color:#ffd040;color:#15212b}
         <div class="mission-balance"><span>Balans</span><strong id="shopBalance">$ 5 000</strong></div><p>Avtomobilni sotib olib, garajdan tanlang.</p>
         <ul id="shopCars" class="menu-catalog" aria-label="Avtomobillar"></ul>
       </div>
-      <div id="menuMultiplayer" class="menu-section" hidden><p>Hozircha o‘yin bitta o‘yinchiga mo‘ljallangan. Onlayn rejim hali ulanmagan.</p></div>
+      <div id="menuMultiplayer" class="menu-section" hidden>
+        <div id="mpFields">
+          <label for="mpServer">Multiplayer server</label><input id="mpServer" type="url" autocomplete="url" placeholder="https://…onrender.com">
+          <label for="mpName">Ismingiz</label><input id="mpName" type="text" maxlength="24" autocomplete="off" placeholder="Ism kiriting…">
+          <button id="mpCreate" type="button" class="mp-primary">XONA YARATISH</button>
+          <div class="mp-join"><input id="mpCode" maxlength="6" autocapitalize="characters" autocomplete="off" aria-label="Xona kodi" placeholder="XONA KODI"><button id="mpJoin" type="button">QO‘SHILISH</button></div>
+        </div>
+        <div id="mpRoom" hidden>
+          <div class="mp-code-box"><div><small>XONA KODI</small><strong id="mpRoomCode"></strong></div><span id="mpCount">0/10</span></div>
+          <button id="mpCopy" type="button">TAKLIF HAVOLASINI NUSXALASH</button>
+          <input id="mpInvite" aria-label="Taklif havolasi" readonly hidden>
+          <ul id="mpRoster" aria-label="Xonadagi o‘yinchilar"></ul>
+          <div class="mp-join"><button id="mpLeave" type="button">CHIQISH</button><button id="mpStart" type="button" class="mp-primary">XONADA O‘YNASH</button></div>
+        </div>
+        <p id="mpStatus" role="status">10 kishigacha · Internet orqali erkin sayohat.</p>
+      </div>
       <div id="menuProfile" class="menu-section" hidden>
         <label for="nm">O‘yinchi nomi</label><input id="nm" type="text" placeholder="Ism kiriting..." value="" maxlength="24" autocomplete="off" spellcheck="false">
         <dl class="menu-profile-stats"><div><dt>Boshlangan o‘yinlar</dt><dd id="profilePlayCount">0</dd></div><div><dt>Avtomobil</dt><dd id="profileCar"></dd></div><div><dt>Balans</dt><dd id="profileBalance">$ 5 000</dd></div><div><dt>Topilgan pul</dt><dd id="profileEarned">$ 0</dd></div><div><dt>Bajarilgan missiyalar</dt><dd id="profileMissions">0</dd></div><div><dt>Taksi buyurtmalari</dt><dd id="profileTaxiTrips">0</dd></div></dl>
@@ -329,6 +345,7 @@ button.home-zone-primary{background:#ffd040;border-color:#ffd040;color:#15212b}
   <div id="homeServiceBody"></div>
  </div>
 </section>
+<div id="mpHud" hidden><span id="mpHudText"></span><button id="mpDisconnect" type="button" aria-label="Onlayn xonadan chiqish" title="Onlayn xonadan chiqish">×</button></div>
 <div id="missionReward" role="status" hidden></div>
 <div id="taxiHud" hidden><strong id="taxiHudTitle"></strong><span id="taxiHudDetail"></span></div>
 <section id="missionGameDialog" role="dialog" aria-modal="true" aria-labelledby="missionGameTitle" hidden>
@@ -533,6 +550,7 @@ THE SOFTWARE.
 <script defer data-cd-boot src="city/city-mobile.js?v=10.2"></script>
 <script defer data-cd-boot src="city/city-menu.js?v=10.5.5"></script>
 <script defer data-cd-boot src="city/city-return-menu.js"></script>
+<script defer data-cd-boot src="city/city-multiplayer.js?v=1"></script>
 <script>
   // Deferred scripts execute in their original order before DOMContentLoaded.
   document.addEventListener('DOMContentLoaded',()=>{
