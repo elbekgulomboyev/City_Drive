@@ -56,6 +56,12 @@ function buy(name){
  root.cityOwnershipChanged?.(name);
  return true;
 }
+// Charge only after a real repair succeeds: no double payments or negative wallet.
+function payRepair(amount,perform){
+ if(!Number.isSafeInteger(amount)||amount<=0||amount>300||state.balance<amount||typeof perform!=='function')return false;
+ if(perform()!==true)return false;
+ state.balance-=amount;save();render(true);return true;
+}
 function start(id){
  refreshDay();if(!mission(id)||state.active===id||state.done.includes(id))return false;
  state.active=id;state.progress=0;save();render(true);return true;
@@ -185,6 +191,6 @@ function render(full=false,notice=null){
  }
  if(notice&&ui.reward){ui.reward.textContent=notice;ui.reward.hidden=false;}
 }
-root.CityEconomy={get MISSIONS(){refreshDay();return missions;},START,FREE,CAR_PRICES,dayNumber,dailyMissions,refreshDay,active,snapshot,start,cancel,track,taxiReward,save,bind,money,owns,price,buy,menuFields:()=>ui?.menuFields||[]};
+root.CityEconomy={get MISSIONS(){refreshDay();return missions;},START,FREE,CAR_PRICES,dayNumber,dailyMissions,refreshDay,active,snapshot,start,cancel,track,taxiReward,save,bind,money,owns,price,buy,payRepair,menuFields:()=>ui?.menuFields||[]};
 if(root.document)bind(root.document);
 })(typeof window!=='undefined'?window:globalThis);
