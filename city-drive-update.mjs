@@ -151,11 +151,26 @@ async function metadata(cache) {
   } catch (_) { return null; }
 }
 async function verifiedFetch(f) {
-  const response = await fetch(key(f.url), {cache:'no-store', credentials:'same-origin'});
-  if (!response.ok || response.redirected || response.type === 'opaque') throw new Error('Download: ' + f.url);
-  const bytes = await response.clone().arrayBuffer();
-  if (bytes.byteLength !== f.bytes || await digest(bytes) !== f.sha) throw new Error('SHA-256: ' + f.url);
-  return response;
+  let error;
+  // During an automatic deploy, a CDN edge may briefly return an older file.
+  // A version-specific query forces a fresh cache key. Never accept content
+  // belonging to another release, even when the network is unreliable.
+  for(let attempt=0;attempt<4;attempt++){
+    try{
+      const url=new URL(key(f.url));
+      if(attempt)url.searchParams.set('cdv',f.sha.slice(0,24)+(attempt>1?'-'+attempt:''));
+      const response=await fetch(url.href,{cache:'no-store',credentials:'same-origin'});
+      if(!response.ok||response.redirected||response.type==='opaque')throw new Error('Download: '+f.url+' ('+response.status+')');
+      const bytes=await response.clone().arrayBuffer();
+      if(bytes.byteLength!==f.bytes||await digest(bytes)!==f.sha)throw new Error('SHA-256: '+f.url);
+      return response;
+    }catch(e){
+      error=e;
+      if(attempt<3)await new Promise(resolve=>setTimeout(resolve,400*(2**attempt)));
+    }
+  }
+  console.warn('CITY DRIVE update verification failed:',String(error));
+  throw error;
 }
 self.addEventListener('install', event => event.waitUntil((async () => {
   let cache = await caches.open(CACHE);
