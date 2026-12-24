@@ -68,7 +68,7 @@ body.play.combat-armed:not(.mapbig):not(.car) #combatCross{display:block}
 #combatHit[hidden]{display:none!important}
 @media(max-width:560px){body.play.combat-ready:not(.mapbig):not(.car) #combatSelect{top:110px;padding:8px 11px;min-width:120px;font-size:12px}body.play.combat-armed:not(.mapbig):not(.car) #combatReload:not([hidden]){top:150px;font-size:11px}}
 </style>
-<link rel="stylesheet" href="city/city-mobile.css?v=10.6.1"><link rel="stylesheet" href="city/city-menu.css?v=10.4.6"><link rel="stylesheet" href="city/city-economy.css?v=10.6.1"><style>#weatherFlash{position:fixed;inset:0;background:#eaf5ff;opacity:0;pointer-events:none;z-index:2}#weatherToggle{display:none}body.play #weatherToggle{display:block}body.play:not(.m) #weatherToggle{position:fixed;right:16px;top:213px;z-index:4;width:44px;height:38px;background:#102031df;border:1px solid #ffffff65;border-radius:8px;color:white;font-size:19px;cursor:pointer}body.mapbig #weatherToggle{display:none!important}</style>
+<link rel="stylesheet" href="city/city-mobile.css?v=10.6.1"><link rel="stylesheet" href="city/city-menu.css?v=10.4.6"><link rel="stylesheet" href="city/city-economy.css?v=10.6.1-hud2"><style>#weatherFlash{position:fixed;inset:0;background:#eaf5ff;opacity:0;pointer-events:none;z-index:2}#weatherToggle{display:none}body.play #weatherToggle{display:block}body.play:not(.m) #weatherToggle{position:fixed;right:16px;top:213px;z-index:4;width:44px;height:38px;background:#102031df;border:1px solid #ffffff65;border-radius:8px;color:white;font-size:19px;cursor:pointer}body.mapbig #weatherToggle{display:none!important}</style>
 
 <style id="cd-loading-style">
 /* A shared, lightweight start and city-loading design. Reuse the local menu artwork. */
@@ -143,6 +143,7 @@ body.city-return-open #economyHud,body.city-return-open #moveControls,body.city-
 <style id="home-zone-style">
 #homeServicePrompt[hidden],#homeServiceDialog[hidden],#homeServiceNotice[hidden]{display:none!important}
 #homeServicePrompt{display:none}
+body.city-home-service-near #hint{visibility:hidden}
 body.play:not(.mapbig):not(.defeated):not(.city-mission-open):not(.city-return-open):not(.city-home-service-open) #homeServicePrompt:not([hidden]){
  position:fixed;display:grid;justify-items:center;gap:7px;bottom:max(47px,calc(env(safe-area-inset-bottom) + 38px));left:50%;transform:translateX(-50%);
  z-index:5;max-width:44vw;padding:9px 12px;border:1px solid #8acffa83;border-radius:9px;background:#12212ee8;color:#e8f4ff;text-align:center;pointer-events:auto;font:700 clamp(10px,1.3vw,14px)/1.22 system-ui
@@ -505,7 +506,7 @@ THE SOFTWARE.
 <script defer data-cd-boot src="city/city-economy.js?v=10.6.0"></script>
 <script defer data-cd-boot src="city/city-taxi.js?v=10.4.7"></script>
 <script defer data-cd-boot src="city/city-quality.js?v=10.6.0"></script>
-<script defer data-cd-boot src="city/city-home-zones.js"></script>
+<script defer data-cd-boot src="city/city-home-zones.js?v=compact2"></script>
 <script defer data-cd-boot src="city/city-home.js?v=10.5.4"></script>
 <script defer data-cd-boot src="city/city-collision.js?v=10.6.0"></script>
 <script defer data-cd-boot src="city/city-combat.js?v=10.6.0"></script>
