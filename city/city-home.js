@@ -11,7 +11,7 @@ function layout(raw){
  // Front door and wide drive-through garage opening.
  span(-w,-7.4,front);span(-5.5,split,front);span(split,3.1,front);span(w-1.2,w,front);
  add(split,(-d-2.1)/2,wall,d-2.1);add(split,(d-.15)/2,wall,d+.15);
- return {b,x,z,w,d,front,back,split,walls,gate:{x:x+(3.1+w-1.2)/2,z:z+front,width:w-1.2-3.1,height:2.64},spawn:{x:x-6.4,z:z+2,heading:Math.PI},car:{x:x+(split+w)/2,z:z-.15,heading:Math.PI}};
+ return {b,x,z,w,d,front,back,split,walls,gate:{x:x+(3.1+w-1.2)/2,z:z+front,width:w-1.2-3.1,height:2.64},spawn:{x:x-6.4,z:z+2,heading:Math.PI},car:{x:x+(split+w)/2,z:z+d/2,heading:Math.PI}};
 }
 function reserved(raw,x,z){const h=layout(raw);return !!h&&Math.abs(x-h.x-(h.split+h.w)/2)<5.5&&z>h.z-h.d-35&&z<h.z+1;}
 function colliders(raw,collision){const h=layout(raw);if(!h)return null;for(const w of h.walls)collision.addBox(w.x,w.z,w.width,w.depth,'home-wall');for(const [x,z,w,d] of [[-9,4.8,3,1.02],[-8,3,1.2,.8],[-1.3,5.2,2.3,3],[-10.6,-4.5,2.3,.3]])collision.addBox(h.x+x,h.z+z,w,d,'home-furniture');return h;}
@@ -87,6 +87,7 @@ function create(T,raw,collision){
  function box(parent,w,y,d,x,cy,z,material){const mesh=new T.Mesh(new T.BoxGeometry(w,y,d),material);mesh.position.set(x,cy,z);mesh.castShadow=true;mesh.receiveShadow=true;parent.add(mesh);return mesh;}
  box(g,h.w*2,.06,h.d*2,0,.015,0,floor);box(g,h.w-h.split,.065,h.d*2,(h.w+h.split)/2,.022,0,asphalt);
  for(const a of h.walls)box(g,a.width,3.2,a.depth,a.x-h.x,1.6,a.z-h.z,walls);
+ const zones=root.CityHomeZones?.decorate(T,h,g)||null;
  const aperture=h.w-1.2-3.1;box(g,aperture,.55,.35,(3.1+h.w-1.2)/2,2.95,h.front,edge);
  box(g,1.9,.63,.3,-6.45,2.91,h.front,walls);
  const roads=collision?.layout?.roads||[];
@@ -133,7 +134,7 @@ function create(T,raw,collision){
  const bulb=new T.PointLight(0xffe8cb,1.65,15,1);bulb.position.set(-4,2.98,0);bulb.castShadow=false;bulb.visible=false;g.add(bulb);
  const fixture=mat(0xe2d7b4);fixture.emissive=new T.Color(0xffe0ab);fixture.emissiveIntensity=.55;
  for(const u of [-4,(h.w+h.split)/2])box(g,1.25,.075,.23,u,3.13,0,fixture);
- return {group:g,layout:h,roof,door:controller,cameraProfile:(p,driving,d,e,hg)=>cameraProfile(h,p,driving,d,e,hg),limitCamera:(p,v)=>limitCamera(h,p,v),
+ return {group:g,layout:h,zones,roof,door:controller,cameraProfile:(p,driving,d,e,hg)=>cameraProfile(h,p,driving,d,e,hg),limitCamera:(p,v)=>limitCamera(h,p,v),
   tick(dt,state={}){controller.tick(dt,state);roof.visible=true;const p=state.player;bulb.visible=inside(h,p,1.2);if(bulb.visible)bulb.position.x=p.x-h.x>h.split?(h.w+h.split)/2:-4;}};
 
 }
