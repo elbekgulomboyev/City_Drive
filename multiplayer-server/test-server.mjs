@@ -25,14 +25,18 @@ test('real WebSocket rooms: remote movement, driving, isolation, capacity, disco
  const b=await connect();b.send(hello('join','Do‘st',ar.code));const br=await b.wait(m=>m.type==='joined');assert.equal(br.slot,1);assert.notEqual(br.id,ar.id);
  const c=await connect();c.send(hello('create','Other'));const cr=await c.wait(m=>m.type==='joined');assert.notEqual(cr.code,ar.code);
  const d=await connect();d.send({...hello('join','Wrong',ar.code),protocol:0});assert.equal((await d.wait(m=>m.type==='error')).code,'version');
- const walk={x:-330,y:0,z:-99,h:1.4,mode:'walk',speed:3,car:''};
+ const walk={x:-330,y:0,z:-99,h:1.4,mode:'walk',speed:3,car:'',parked:{x:-332,y:0,z:-95,h:1.2,car:'Nissan 180MX 1994'}};
  a.send({type:'state',pose:walk});
- const q=await b.wait(m=>m.type==='snapshot'&&m.players.some(p=>p.id===ar.id));assert.equal(q.players.find(p=>p.id===ar.id).x,-330);
+ const q=await b.wait(m=>m.type==='snapshot'&&m.players.some(p=>p.id===ar.id));assert.equal(q.players.find(p=>p.id===ar.id).x,-330);assert.equal(q.players.find(p=>p.id===ar.id).slot,0);assert.deepEqual(q.players.find(p=>p.id===ar.id).parked,walk.parked);
  const own=await c.wait(m=>m.type==='snapshot');assert.equal(own.players.length,0);
- const car={...walk,x:-315,mode:'car',car:'Nissan 180MX 1994',speed:27.5};b.send({type:'state',pose:car});
- const s=await a.wait(m=>m.type==='snapshot'&&m.players.some(p=>p.id===br.id&&p.mode==='car'));assert.equal(s.players.find(p=>p.id===br.id).car,car.car);
+ const car={...walk,x:-315,mode:'car',car:'Nissan 180MX 1994',speed:27.5,parked:null};b.send({type:'state',pose:car});
+ const s=await a.wait(m=>m.type==='snapshot'&&m.players.some(p=>p.id===br.id&&p.mode==='car'));assert.equal(s.players.find(p=>p.id===br.id).car,car.car);assert.equal(s.players.find(p=>p.id===br.id).slot,1);assert.equal(s.players.find(p=>p.id===br.id).parked,null);
  await new Promise(r=>setTimeout(r,80));b.send({type:'state',pose:{...car,x:9999}});
  await new Promise(r=>setTimeout(r,140));assert.equal(app.rooms.get(ar.code).players.get(br.id).pose.x,-315);
+ await new Promise(r=>setTimeout(r,80));b.send({type:'state',pose:{...walk,parked:{...walk.parked,x:9999},extraParked:{...walk.parked,x:-320}}});
+ const parked=await a.wait(m=>m.type==='snapshot'&&m.players.some(p=>p.id===br.id&&p.mode==='walk'));
+ assert.equal(parked.players.find(p=>p.id===br.id).parked,null);
+ assert.equal(parked.players.find(p=>p.id===br.id).extraParked.x,-320);
  for(let i=2;i<10;i++){const extra=await connect();extra.send(hello('join','Player '+i,ar.code));const res=await extra.wait(m=>m.type==='joined');assert.equal(res.slot,i);}
  const full=await connect();full.send(hello('join','Full',ar.code));assert.equal((await full.wait(m=>m.type==='error')).code,'full');
  b.ws.close();await a.wait(m=>m.type==='roster'&&m.players.length===9);

@@ -9,7 +9,7 @@ const settingFields=root.CitySettings?.bind(doc,quality)||[],economy=root.CityEc
 const sections=[
  ['Settings','Sozlamalar',[quality,...settingFields]],['Controls','Boshqaruv',[]],
  ['Garage','Garaj',[]],['Tuning','Tuning',[]],['Missions','Missiyalar',economy?.menuFields()||[]],
- ['Shop','Avtosalon',[]],['Multiplayer','Multiplayer',['mpServer','mpName','mpCreate','mpCode','mpJoin','mpCopy','mpInvite','mpLeave','mpStart'].map(el).filter(Boolean)],['Profile','Profil',[name]]
+ ['Shop','Avtosalon',[]],['Multiplayer','Multiplayer',['mpName','mpCreate','mpCode','mpJoin','mpCopy','mpInvite','mpLeave','mpStart'].map(el).filter(Boolean)],['Profile','Profil',[name]]
 ].map(([key,title,fields])=>({title,fields,button:el('open'+key),view:el('menu'+key)}));
 const readStore=key=>{try{return root.localStorage.getItem(key);}catch(e){return null;}};
 const saveStore=(key,value)=>{try{root.localStorage.setItem(key,String(value));}catch(e){}};

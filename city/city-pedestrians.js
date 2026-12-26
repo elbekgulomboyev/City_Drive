@@ -7,7 +7,7 @@
 const MODELS=[
  {id:'man',height:1.79},{id:'woman',height:1.68},{id:'casual',height:1.65},{id:'business',height:1.83}
 ],WALK_FRAMES=24,IDLE_FRAMES=6,clamp=(v,a,b)=>Math.min(b,Math.max(a,v));
-function prepare(T,spec,gltf){
+function prepare(T,spec,gltf,keepPlayerSource=false){
  const model=gltf.scene,walk=gltf.animations.find(c=>/(?:^|[|_])Walk$/.test(c.name)),idle=gltf.animations.find(c=>/(?:^|[|_])Idle(?:_Neutral)?$/.test(c.name));
  if(!walk||!idle)throw Error('Piyoda animatsiyasi yo‘q: '+spec.id);
  model.updateMatrixWorld(true);
@@ -76,12 +76,12 @@ function prepare(T,spec,gltf){
  // The rendered mesh has ordinary position/color attributes, not morph inputs.
  const material=new T.MeshBasicMaterial({name:'Citizen · original colors',vertexColors:true,color:0xffffff,toneMapped:false});
  const stride=clamp(Number.isFinite(footMin)?2*(footMax-footMin)*scale:1.45,1.1,1.95);
- return {id:spec.id,geometry:geo,material,height:spec.height,idleRadius,walkRadius,stride,idleDuration:idle.duration,walkDuration:walk.duration,triangles:indices.length/3};
+ return {id:spec.id,geometry:geo,material,height:spec.height,idleRadius,walkRadius,stride,idleDuration:idle.duration,walkDuration:walk.duration,triangles:indices.length/3,playerSource:keepPlayerSource?{model,idle,walk,scale,cx,cz,bottom:base.minY}:null};
 }
-async function load(T,base='assets/pedestrians/'){
+async function load(T,base='assets/pedestrians/',keepPlayerSource=false){
  return Promise.all(MODELS.map(async spec=>{
   const gltf=await new Promise((res,rej)=>new T.GLTFLoader().load(base+spec.id+'.glb',res,undefined,rej));
-  return prepare(T,spec,gltf);
+  return prepare(T,spec,gltf,keepPlayerSource);
  }));
 }
 // Refine the near-view silhouette using curved edge midpoints. The original
@@ -182,6 +182,33 @@ function create(T,asset,index=0){
  const actor={g,mesh,asset,size,source:asset.geometry,baseDraw,poseClock:Infinity,poseInterval:1/30,phase:(index*.317)%1,idleClock:index*.24,blend:0,a:null,t:0,speed:1.22+(index%5)*.10,side:index%2?1:-1,blockedFor:0};
  animate(actor,0,0,Infinity);return actor;
 }
+// Retain the original skeleton only for the local online player. Other
+// players and ordinary citizens still use the lightweight baked draw path.
+function createPlayer(T,asset,index,tint){
+ const source=asset.playerSource;if(!source||source.inUse)return null;
+ source.inUse=true;
+ const {model,idle,walk,scale,cx,cz,bottom}=source;
+ const g=new T.Group(),fit=new T.Group(),materials=[];
+ g.name='Online local player: '+asset.id;g.userData.onlineSlot=index;
+ g.scale.setScalar(.97+(index%5)*.015);
+ fit.scale.setScalar(scale);fit.position.set(-cx*scale,-bottom*scale,-cz*scale);g.add(fit);fit.add(model);
+ model.traverse(o=>{
+  if(!o.isMesh)return;
+  const previous=o.material,base=previous.color.clone().convertLinearToSRGB().multiply(tint);
+  const material=new T.MeshBasicMaterial({color:base,skinning:!!o.isSkinnedMesh,toneMapped:false});
+  materials.push({o,previous,base,material,frustum:o.frustumCulled});
+  o.material=material;o.frustumCulled=false;
+ });
+ // Older citizen skeletons call the wrist PalmR/L; use aliases without
+ // renaming actual bones (which would break their animation tracks).
+ const lookup=g.getObjectByName.bind(g);
+ g.getObjectByName=name=>lookup(name)||(name==='WristR'?lookup('PalmR'):name==='WristL'?lookup('PalmL'):undefined);
+ const mixer=new T.AnimationMixer(model),actions={Idle_Neutral:mixer.clipAction(idle),Walk:mixer.clipAction(walk),Run:mixer.clipAction(walk.clone()).setEffectiveTimeScale(1.65)};
+ return {g,mixer,actions,
+  shade(){for(const {material,base} of materials)material.color.copy(base).multiply(asset.material.color);},
+  dispose(){mixer.stopAllAction();mixer.uncacheRoot(model);fit.remove(model);for(const {o,previous,material,frustum} of materials){o.material=previous;o.frustumCulled=frustum;material.dispose();}source.inUse=false;}
+ };
+}
 function animate(a,dt,distance,clearance=Infinity){
  a.idleClock+=dt;a.poseClock+=dt;
  if(distance>0)a.phase=(a.phase+distance/(a.asset.stride*a.size))%1;
@@ -230,5 +257,5 @@ function network(routes){
   return list.length?list[Math.floor(Math.random()*list.length)]:reverse(q);
  }};
 }
-root.CityPedestrians={MODELS,WALK_FRAMES,IDLE_FRAMES,prepare,load,create,animate,network,reverse,walkableRoutes,refine,detail,setNight};
+root.CityPedestrians={MODELS,WALK_FRAMES,IDLE_FRAMES,prepare,load,create,createPlayer,animate,network,reverse,walkableRoutes,refine,detail,setNight};
 })(typeof window!=='undefined'?window:globalThis);

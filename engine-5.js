@@ -754,7 +754,7 @@
   indexMap();buildMini();env();R.toneMappingExposure=1.0;
   const all=[...new Set([...cars.map(c=>carFiles[c.m.n]).filter(Boolean),...(procedural?[]:extraNames)])];let n=0;for(let i=0;i<all.length;i+=4){await Promise.all(all.slice(i,i+4).map(parseModel));n=Math.min(i+4,all.length);display(mapTitle+(procedural?' 10.1':' 6.0 LITE'),'3D modellar: '+n+' / '+all.length,20+70*n/all.length)}
   display(mapTitle+' 10.1','Yuradigan 3D odamlar tayyorlanmoqda...',84);
-  const citizens=CityPedestrians.load(THREE);
+  const citizens=CityPedestrians.load(THREE,undefined,!!window.CityMultiplayer?.joining());
   if(procedural){
    display(mapTitle+' 10.1','Trafik, avtomobillar va 3D piyodalar yuklanmoqda...',91);
    const [trafficModels,newCars,people,policeModel]=await Promise.all([CityTraffic.load(THREE),CityGarage.load(THREE),citizens,CityPolice.load(THREE)]);trafficModels.set(CityPolice.TYPE.id,policeModel);
@@ -776,7 +776,43 @@
    await prepare();await combatAssets;display(mapTitle+(procedural?' 10.1':' 6.0 LITE'),'Shahar va boshqaruv tayyorlanmoqda...',93);await sleep();
    hideOldCity();city=new THREE.Group();scene.add(city);if(procedural){window.cityBridgeLayout=generated.layout;window.citySkidMarks=CityDrift.createMarks(THREE);city.add(window.citySkidMarks.mesh);city.add(generated.group);generated.setNight(night);$('dayState').hidden=false;$('autoDay').hidden=false;}else{const ground=new THREE.Mesh(new THREE.PlaneGeometry(25000,25000),photo?new THREE.MeshBasicMaterial({color:0x526776}):mats.ground);ground.rotation.x=-Math.PI/2;ground.position.y=photo?-4.8:-.02;if(ground.material.map)ground.material.map.repeat.set(2500,2500);ground.receiveShadow=true;city.add(ground);}
    oldStart();MAPM=2;const initialTime=window.CitySettings?.get('time')||'day';autoDay=procedural&&initialTime==='auto';setNight(initialTime==='night');$('autoDay').textContent=(M?'':'T · ')+(autoDay?'AUTO: ON':'AUTO: OFF');if(photo)R.shadowMap.enabled=false;window.cityBounds=data.bounds;LX=Math.max(Math.abs(data.bounds[0]),Math.abs(data.bounds[2]));LZ=Math.max(Math.abs(data.bounds[1]),Math.abs(data.bounds[3]));document.body.classList.add('realmap');document.body.classList.toggle('procedural-map',procedural);placeCars();initHomeServices();respawnPoint={x:P.x,z:P.z,heading:pa};for(const c of cars)if(c.g.visible)CityPhysics.fitCarGround(c,THREE,gh);updateChunks(true);if(photo){display('HELSINKI 6.0 LITE','Haqiqiy 3D teksturalar yuklanmoqda...',96);await Promise.all([...photoPending]);if(!chunks.get(lastChunk)?.hi&&!chunks.get(lastChunk)?.lo)throw Error('Boshlang‘ich fotomesh yuklanmadi');}initTraffic();initTaxi();initShadows();weather?.set(window.CitySettings?.get('weather')||'clear');tickShadows();running=true;minimap();$('info').textContent=pname+' · '+mapTitle+(procedural?' · 10.1':' 6.0 LITE');$('street').textContent=mapTitle+' markazi';scene.fog.near=procedural?180:photo?180:110;scene.fog.far=($('quality').value==='sharp'?'low':$('quality').value)==='low'?500:750;if(procedural){R.toneMappingExposure=1.08;sun.shadow.mapSize.set(M?1024:2048,M?1024:2048);R.shadowMap.needsUpdate=true;}window.cityRefreshQuality?.();$('credits').textContent=procedural?'CITY DRIVE · Original JSON xarita':photo?'© City of Helsinki 2017 · CC BY 4.0 / OSM © contributors':'© OpenStreetMap contributors · ODbL';{const logo=document.querySelector('#hud .logo');logo.innerHTML='<b>CITY</b> ';logo.append(document.createTextNode(String(mapTitle).toUpperCase()));}
-   if(procedural)window.CityMultiplayer?.attach(THREE,scene,{car:n=>cars.find(c=>c.m.n===n&&!c.fromTraffic)?.g||cars.find(c=>c.m.n===n)?.g||cars.find(c=>c.m.n==='Nissan 180MX 1994')?.g,walker:()=>pedAssets[0]?CityPedestrians.create(THREE,pedAssets[0],0):null});
+   if(procedural)window.CityMultiplayer?.attach(THREE,scene,{
+    car:n=>cars.find(c=>c.m.n===n&&!c.fromTraffic)?.g||cars.find(c=>c.m.n===n)?.g,
+    walker:slot=>pedAssets.length?window.CityMultiplayer.appearance(THREE,pedAssets,slot):null,
+    localAppearance:slot=>{
+     if(!pedAssets.length)return null;
+     // Use the matching full skinned rig locally, retaining the existing
+     // player animation system, physics and weapon-hand pose logic.
+     const actor=playerAvatar&&PM?window.CityMultiplayer.localModel(THREE,pedAssets,slot):null;
+     if(actor){
+      const old={avatar:playerAvatar,mixer:PM,actions:PA,visible:playerAvatar.visible};
+      window.CityAnimations?.restoreAvatar(old.avatar);old.avatar.visible=false;
+      me.add(actor.g);playerAvatar=actor.g;PM=actor.mixer;PA=actor.actions;
+      PC='';PP=null;walkLocomotion=null;walkBlend=0;previousAir=false;landBlend=0;PL('Idle_Neutral');
+      return {
+       tick(){actor.shade();},
+       dispose(){
+        window.CityAnimations?.fadeAvatar(me,1);window.CityAnimations?.restoreAvatar(actor.g);me.remove(actor.g);actor.dispose();
+        playerAvatar=old.avatar;PM=old.mixer;PA=old.actions;old.avatar.visible=old.visible;
+        PC='';PP=null;walkLocomotion=null;walkBlend=0;previousAir=false;landBlend=0;PM.stopAllAction();PL('Idle_Neutral');
+       }
+      };
+     }
+     // Rare slow-load fallback: the already available baked visual uses
+     // the same slot identity while the original rig finishes loading.
+     const fallback=window.CityMultiplayer.appearance(THREE,pedAssets,slot);if(!fallback)return null;
+     const hidden=new Map();let previous=null;
+     const hideRig=()=>{for(const c of me.children)if(c!==fallback.g&&c.name!=='Equipped inventory prop'&&c.visible){if(!hidden.has(c))hidden.set(c,true);c.visible=false;}};
+     hideRig();me.add(fallback.g);
+     return {
+      tick(dt,p){hideRig();fallback.g.visible=true;fallback.onlineMaterial.color.copy(fallback.onlineColor).multiply(fallback.asset.material.color);
+       const walk=p.mode==='walk',dist=walk&&previous?Math.min(dt*9,Math.hypot(p.x-previous.x,p.z-previous.z)):0;
+       previous=walk?{x:p.x,z:p.z}:null;if(walk)CityPedestrians.animate(fallback,dt,dist,walkVehicleClearance(P,.72));},
+      dispose(){window.CityAnimations?.fadeAvatar(me,1);me.remove(fallback.g);fallback.baseDraw.dispose();fallback.onlineMaterial.dispose();
+       if(playerAvatar)playerAvatar.visible=true;else for(const [rig,visible] of hidden)rig.visible=visible;}
+     };
+    }
+   });
    $('loadPane').hidden=true;toast(procedural?'Riverside City · kunlik missiyalar va taksi':photo?'Helsinki 3D · haqiqiy fotomodel':'Haqiqiy Guliston xaritasi tayyor');
   }catch(e){window.CityMultiplayer?.fail();console.error(e);$('loadPane').hidden=true;$('assetStatus').textContent='Xarita ochilmadi. Eski xaritadan foydalaning.';$('go').disabled=$('go2').disabled=$('goGul').disabled=$('goHel').disabled=false}
   loading=false;window.cityLoading=false;
@@ -815,9 +851,15 @@
  weather?.set(window.CitySettings?.get('weather')||'clear');
  const cycleWeather=()=>{if(!weather||!started||window.cityDefeated)return;const modes=['clear','rain','storm','auto'],v=modes[(modes.indexOf(weather.mode)+1)%modes.length];weather.set(v);window.CitySettings?.set('weather',v);toast(weatherButton.title);};
  weatherButton?.addEventListener('click',cycleWeather);addEventListener('keydown',e=>{if(e.code==='KeyV'&&!e.repeat)cycleWeather();});
- let lastWeather=null;
+ let lastWeather=null,onlineLastCar=null;
  window.cityAnimationFrame=dt=>{
-  if(running&&procedural){const driving=mode==='car'&&cur,p=driving?cur.g.position:P;window.CityMultiplayer?.tick(dt,{x:p.x,y:p.y,z:p.z,h:driving?cur.h:pa,mode:driving?'car':'walk',car:driving?cur.m.n:'',speed:driving?cur.speed:0});}
+  if(running&&procedural&&window.CityMultiplayer?.active()){
+   const driving=mode==='car'&&cur,p=driving?cur.g.position:P;
+   if(driving)onlineLastCar=cur;
+   const personal=cars.find(c=>!c.fromTraffic&&c.m.n===startingCarName&&c.g.visible);
+   const parked=c=>c&&c.g.visible&&(!driving||c!==cur)?{x:c.g.position.x,y:c.g.position.y,z:c.g.position.z,h:c.h,car:c.m.n}:null;
+   window.CityMultiplayer.tick(dt,{x:p.x,y:p.y,z:p.z,h:driving?cur.h:pa,mode:driving?'car':'walk',car:driving?cur.m.n:'',speed:driving?cur.speed:0,parked:parked(personal),extraParked:onlineLastCar!==personal?parked(onlineLastCar):null});
+  }
   if(playerDown){playerDown.t+=dt;me.rotation.x=-Math.PI/2*window.CityAnimations.smooth(playerDown.t/.7);me.position.y=playerDown.y+Math.sin(-me.rotation.x)*.12;}
   if(riseClock>0){riseClock=Math.max(0,riseClock-dt);window.cityRisePose=riseClock/.9;}else window.cityRisePose=0;
   const effect=weather?.tick(dt,P,cam);if(flashPane)flashPane.style.opacity=String(effect?.flash||0);

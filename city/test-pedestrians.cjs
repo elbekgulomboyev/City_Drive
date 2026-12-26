@@ -11,10 +11,19 @@ const source=fs.readFileSync(path.join(__dirname,'../engine-5.js'),'utf8'),walk=
  const assets=[];
  for(const spec of C.MODELS){
   const gltf=await parse('../assets/pedestrians/'+spec.id+'.glb');assert.equal(gltf.animations.length,2);
-  const a=C.prepare(T,spec,gltf);assets.push(a);
+  const a=C.prepare(T,spec,gltf,true);assets.push(a);
   assert(a.geometry.index.count>1000);assert.equal(a.geometry.morphAttributes.position.length,C.WALK_FRAMES+C.IDLE_FRAMES);assert(a.height>1.6&&a.height<1.9);
   const normal=a.geometry.morphAttributes.normal,positions=a.geometry.morphAttributes.position;
   for(let i=0;i<positions.length;i++){const p=positions[i].array,n=normal[i].array;assert(p.every(Number.isFinite)&&n.every(Number.isFinite));let min=Infinity,max=0;for(let j=0;j<p.length;j+=3){min=Math.min(min,p[j+1]);max=Math.max(max,p[j+1]);}assert(Math.abs(min)<.0001&&max>1.45&&max<1.95);}
+  const local=C.createPlayer(T,a,assets.length-1,new T.Color(0xffffff));
+  assert(local&&local.g.userData.onlineSlot===assets.length-1);
+  assert(local.g.getObjectByName('WristR'),'local online rig must support the existing hand animation');
+  assert(local.g.getObjectByName('UpperArmR'),'local online rig must retain arm bones');
+  const wrist=local.g.getObjectByName('WristR');
+  local.actions.Idle_Neutral.play();local.mixer.update(.1);local.g.updateMatrixWorld(true);
+  const wristBefore=wrist.getWorldPosition(new T.Vector3());local.actions.Idle_Neutral.stop();local.actions.Walk.play();local.mixer.update(.3);local.g.updateMatrixWorld(true);
+  assert(wristBefore.distanceTo(wrist.getWorldPosition(new T.Vector3()))>.001,'skinned walking animation changes actual arm position');
+  local.dispose();assert(!a.playerSource.inUse);
   const x=C.create(T,a,0),y=C.create(T,a,1);assert.equal(x.g.children.length,1);
   assert.notEqual(x.mesh.geometry,y.mesh.geometry);assert.equal(x.mesh.geometry.attributes.color,y.mesh.geometry.attributes.color);
   const base=x.mesh.geometry,pre=base.attributes.position.array.slice();C.animate(x,.2,.26,Infinity);

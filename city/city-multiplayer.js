@@ -2,24 +2,16 @@
    Local NPCs, economy and physics remain independent. */
 (function(root){
 'use strict';
-const PROTOCOL=1,MAP='riverside-v1',LIMIT=10,KEY='city-drive-online-server-v1';
+const PROTOCOL=1,MAP='riverside-v1',LIMIT=10,SERVER='wss://city-drive-multiplayer-juct.onrender.com/multiplayer';
+const COLORS=[0xffffff,0xffffff,0xffffff,0xffffff,0xffc69b,0x9cdcff,0xb0e9be,0xffb4e1,0xb5c7ff,0xffdf8c];
 const doc=root.document,el=id=>doc.getElementById(id);
-const server=el('mpServer'),name=el('mpName'),code=el('mpCode'),create=el('mpCreate'),join=el('mpJoin'),start=el('mpStart'),leave=el('mpLeave'),copy=el('mpCopy'),status=el('mpStatus'),room=el('mpRoom'),roster=el('mpRoster'),form=el('mpFields'),hud=el('mpHud'),hudText=el('mpHudText');
-if(!server||!root.WebSocket)return;
+const name=el('mpName'),code=el('mpCode'),create=el('mpCreate'),join=el('mpJoin'),start=el('mpStart'),leave=el('mpLeave'),copy=el('mpCopy'),status=el('mpStatus'),room=el('mpRoom'),roster=el('mpRoster'),form=el('mpFields'),hud=el('mpHud'),hudText=el('mpHudText');
+if(!name||!root.WebSocket)return;
 let socket=null,session=null,players=[],targets=new Map(),view=null,started=false,launching=false,connecting=false,timeout=null,lastSent=-Infinity,lastPose=null;
 const message=(s,error=false)=>{status.textContent=s;status.classList.toggle('mp-error',error);};
 const store=(k,v)=>{try{root.localStorage.setItem(k,v);}catch{}};
 const read=k=>{try{return root.localStorage.getItem(k)||'';}catch{return '';}};
-function endpoint(value){
- const u=new URL(value.trim());
- if(u.username||u.password||u.search||u.hash||!['https:','wss:','http:','ws:'].includes(u.protocol))throw Error('Server havolasi noto‘g‘ri.');
- const local=['localhost','127.0.0.1','[::1]'].includes(u.hostname);
- if(!local&&!['https:','wss:'].includes(u.protocol))throw Error('Server uchun HTTPS havolasi kerak.');
- if(!['/','/multiplayer'].includes(u.pathname))throw Error('Faqat serverning asosiy havolasini kiriting.');
- u.protocol=u.protocol==='http:'||u.protocol==='ws:'?'ws:':'wss:';u.pathname='/multiplayer';return u.href;
-}
 const params=new URLSearchParams(root.location.search);
-server.value=params.get('server')||read(KEY)||root.CITY_DRIVE_MULTIPLAYER_URL||'';
 name.value=el('nm')?.value||read('city-drive-player-name')||'';
 code.value=(params.get('room')||'').toUpperCase().slice(0,6);
 function render(){
@@ -38,7 +30,7 @@ function render(){
 }
 function clearRemote(){targets.clear();view?.clear();}
 function drop(reason='',local=false){
- const old=socket;socket=null;clearTimeout(timeout);connecting=false;session=null;players=[];clearRemote();
+ const old=socket;socket=null;clearTimeout(timeout);connecting=false;session=null;players=[];clearRemote();view?.dispose();view=null;
  if(old){try{old.close(1000,'Leave');}catch{}}
  if(!started)launching=false;
  if(reason){message(reason,!local);if(started)root.cityMissionNotice?.(reason);}
@@ -46,11 +38,11 @@ function drop(reason='',local=false){
 }
 function connect(kind){
  if(connecting||session||started)return;
- let url;try{url=endpoint(server.value);}catch(e){message(e.message||'Server havolasini kiriting.',true);return;}
+ const url=SERVER;
  const entered=code.value.trim().toUpperCase();
  if(kind==='join'&&!/^[A-HJ-NP-Z2-9]{6}$/.test(entered)){message('6 belgili xona kodini kiriting.',true);return;}
  const playerName=name.value.trim().slice(0,24)||'Mehmon';
- store(KEY,server.value.trim());store('city-drive-player-name',playerName);
+ store('city-drive-player-name',playerName);
  const profile=el('nm');if(profile){profile.value=playerName;profile.dispatchEvent(new Event('input'));}
  connecting=true;message('Serverga ulanmoqda…');render();
  let ws;try{ws=new root.WebSocket(url);}catch{drop('Serverga ulanib bo‘lmadi.');return;}socket=ws;
@@ -72,6 +64,10 @@ function connect(kind){
    const next=new Map();
    for(const p of m.players.slice(0,LIMIT)){
     if(!p||p.id===session.id||typeof p.id!=='string'||typeof p.name!=='string'||!['walk','car'].includes(p.mode)||![p.x,p.y,p.z,p.h,p.speed].every(Number.isFinite)||Math.abs(p.x)>590||Math.abs(p.z)>510||p.y<-40||p.y>150)continue;
+    // Older servers included slot only in the lobby roster.
+    p.slot=Number.isInteger(p.slot)&&p.slot>=0&&p.slot<LIMIT?p.slot:(players.find(a=>a.id===p.id)?.slot??0);
+    const validCar=q=>q&&typeof q.car==='string'&&[q.x,q.y,q.z,q.h].every(Number.isFinite)&&Math.abs(q.x)<=590&&Math.abs(q.z)<=510&&q.y>=-40&&q.y<=150?q:null;
+    p.parked=validCar(p.parked);p.extraParked=validCar(p.extraParked);
     next.set(p.id,p);
    }
    targets=next;
@@ -84,10 +80,8 @@ create.addEventListener('click',()=>connect('create'));join.addEventListener('cl
 leave.addEventListener('click',()=>drop('Xonadan chiqdingiz.',true));
 copy.addEventListener('click',async()=>{
  if(!session)return;
- const link=root.location.origin==='null'?new URL('https://city-drive-7sw7.onrender.com/'):new URL(root.location.pathname,root.location.origin);
- link.searchParams.set('server',server.value.trim());link.searchParams.set('room',session.code);
- try{await root.navigator.clipboard.writeText(link.href);message('Taklif havolasi nusxalandi.');}
- catch{el('mpInvite').hidden=false;el('mpInvite').value=link.href;el('mpInvite').select();message('Havolani nusxalab yuboring.');}
+ try{await root.navigator.clipboard.writeText(session.code);message('Xona kodi nusxalandi.');}
+ catch{el('mpInvite').hidden=false;el('mpInvite').value=session.code;el('mpInvite').select();message('Xona kodini nusxalab yuboring.');}
 });
 start.addEventListener('click',()=>{
  if(!session||launching||started||el('go').disabled)return;
@@ -112,7 +106,7 @@ function createView(T,scene,options){
   sprite.scale.set(2.9,.60,1);sprite.position.y=2.45;return sprite;
  }
  function cloneVisual(o){
-  if(o.isLight||o.isSprite||o.isSkinnedMesh||o.isBone||!o.visible)return null;
+  if(o.isLight||o.isSprite||o.isSkinnedMesh||o.isBone||o.userData?.driver||!o.visible)return null;
   let result;
   if(o.isMesh)result=new T.Mesh(o.geometry,o.material);
   else result=new T.Group();
@@ -122,9 +116,9 @@ function createView(T,scene,options){
  }
  function avatar(r,p){
   if(p.mode==='walk'){
-   const a=options.walker?.();if(a){r.actor=a;r.visual=a.g;r.visual.visible=true;return;}
+   const a=options.walker?.(p.slot);if(a){r.actor=a;r.visual=a.g;r.visual.visible=true;return;}
    r.visual=new T.Group();
-   const body=new T.Mesh(new T.CylinderGeometry(.23,.27,1.4,8),new T.MeshLambertMaterial({color:0x4587bc}));body.position.y=.75;r.visual.add(body);r.own=[body];
+   const body=new T.Mesh(new T.CylinderGeometry(.23,.27,1.4,8),new T.MeshLambertMaterial({color:COLORS[p.slot]===0xffffff?[0x4587bc,0xb24e7b,0x509b69,0xd4a453][p.slot%4]:COLORS[p.slot]}));body.position.y=.75;r.visual.add(body);r.own=[body];
   }else{
    const model=options.car(p.car);
    r.visual=new T.Group();
@@ -138,32 +132,60 @@ function createView(T,scene,options){
  function clearVisual(r){
   if(r.visual)r.g.remove(r.visual);
   for(const o of r.own||[]){o.geometry.dispose();o.material.dispose();}
-  if(r.actor)r.actor.baseDraw?.dispose();
+  if(r.actor){r.actor.baseDraw?.dispose();r.actor.detailDraw?.dispose();r.actor.onlineMaterial?.dispose();}
   r.actor=null;r.visual=null;r.own=null;
  }
- function remove(id){const r=remotes.get(id);if(!r)return;clearVisual(r);r.label.material.map.dispose();r.label.material.dispose();group.remove(r.g);remotes.delete(id);}
+ function removeActor(r){
+  if(!r)return;
+  clearVisual(r);r.label.material.map.dispose();r.label.material.dispose();group.remove(r.g);
+ }
+ function ensureActor(r,p,local,dt,key){
+  const distance=Math.hypot(p.x-local.x,p.z-local.z);
+  if(distance>220){if(r)r.g.visible=false;return r;}
+  if(!r){const g=new T.Group(),tag=label(p);g.name=key;g.add(tag);group.add(g);g.position.set(p.x,p.y,p.z);g.rotation.y=p.h;r={g,label:tag,visual:null,key:'',actor:null};}
+  r.g.visible=true;
+  const modelKey=p.mode+'|'+(p.mode==='car'?p.car:p.slot);
+  if(r.key!==modelKey){clearVisual(r);avatar(r,p);r.g.add(r.visual);r.key=modelKey;}
+  const beforeX=r.g.position.x,beforeZ=r.g.position.z,delta=Math.hypot(p.x-beforeX,p.z-beforeZ),f=delta>24?1:1-Math.exp(-dt*12);
+  r.g.position.x+=(p.x-beforeX)*f;r.g.position.y+=(p.y-r.g.position.y)*f;r.g.position.z+=(p.z-beforeZ)*f;
+  r.g.rotation.y+=Math.atan2(Math.sin(p.h-r.g.rotation.y),Math.cos(p.h-r.g.rotation.y))*f;
+  if(r.actor){r.actor.onlineMaterial?.color.copy(r.actor.onlineColor).multiply(r.actor.asset.material.color);root.CityPedestrians?.animate(r.actor,dt,Math.min(3,Math.hypot(r.g.position.x-beforeX,r.g.position.z-beforeZ)));}
+  return r;
+ }
+ function remove(id){const r=remotes.get(id);if(!r)return;removeActor(r.body);removeActor(r.parked);removeActor(r.extraParked);remotes.delete(id);}
+ // The local actor uses the same slot-based model as peers.
+ const localActor=options.localAppearance?.(session.slot);
  return {
   clear(){for(const id of remotes.keys())remove(id);},
+  dispose(){localActor?.dispose();scene.remove(group);},
   tick(dt,local){
+   localActor?.tick(dt,local);
    for(const id of remotes.keys())if(!targets.has(id))remove(id);
    for(const [id,p] of targets){
     let r=remotes.get(id);
-    const distance=Math.hypot(p.x-local.x,p.z-local.z);
-    if(distance>220){if(r)r.g.visible=false;continue;}
-    if(!r){const g=new T.Group(),tag=label(p);g.add(tag);group.add(g);g.position.set(p.x,p.y,p.z);g.rotation.y=p.h;r={g,label:tag,visual:null,key:'',lastX:p.x,lastZ:p.z};remotes.set(id,r);}
-    r.g.visible=true;
-    const key=p.mode+'|'+(p.mode==='car'?p.car:'');
-    if(r.key!==key){clearVisual(r);avatar(r,p);r.g.add(r.visual);r.key=key;}
-    const beforeX=r.g.position.x,beforeZ=r.g.position.z,delta=Math.hypot(p.x-beforeX,p.z-beforeZ),f=delta>24?1:1-Math.exp(-dt*12);
-    r.g.position.x+=(p.x-beforeX)*f;r.g.position.y+=(p.y-r.g.position.y)*f;r.g.position.z+=(p.z-beforeZ)*f;
-    r.g.rotation.y+=Math.atan2(Math.sin(p.h-r.g.rotation.y),Math.cos(p.h-r.g.rotation.y))*f;
-    if(r.actor)root.CityPedestrians?.animate(r.actor,dt,Math.min(3,Math.hypot(r.g.position.x-beforeX,r.g.position.z-beforeZ)));
+    if(!r){r={body:null,parked:null,extraParked:null};remotes.set(id,r);}
+    r.body=ensureActor(r.body,p,local,dt,'Remote player '+id);
+    for(const key of ['parked','extraParked']){
+     if(p[key]){
+      const car={...p[key],mode:'car',name:p.name+' · mashina',slot:p.slot};
+      r[key]=ensureActor(r[key],car,local,dt,'Parked car '+id+' '+key);
+     }else if(r[key]){removeActor(r[key]);r[key]=null;}
+    }
    }
   }
  };
 }
 root.CityMultiplayer={
- joining:()=>!!session&&launching,slot:()=>session?.slot??-1,
+ localModel(T,assets,slot){const asset=assets[slot%assets.length];return asset?root.CityPedestrians.createPlayer(T,asset,slot,new T.Color(COLORS[slot]||0xffffff)):null;},
+ appearance(T,assets,slot){
+  const asset=assets[slot%assets.length];if(!asset)return null;
+  const a=root.CityPedestrians.create(T,asset,slot);
+  // Separate material ownership; colors of ordinary pedestrians never change.
+  a.onlineMaterial=a.mesh.material.clone();a.mesh.material=a.onlineMaterial;
+  a.onlineColor=new T.Color(COLORS[slot]||0xffffff);a.onlineMaterial.color.copy(a.onlineColor);
+  a.g.visible=true;a.g.userData.onlineSlot=slot;return a;
+ },
+ joining:()=>!!session&&launching,active:()=>!!session&&started,slot:()=>session?.slot??-1,
  attach(T,scene,options){if(!session||!launching)return;view=createView(T,scene,options);started=true;launching=false;render();},
  fail(){if(launching)drop('O‘yin yuklanmadi. Qayta urinib ko‘ring.');},
  tick(dt,p){
@@ -172,7 +194,7 @@ root.CityMultiplayer={
   const now=root.performance.now();
   if(now-lastSent<100||socket?.readyState!==root.WebSocket.OPEN||socket.bufferedAmount>65536)return;
   const speed=p.mode==='car'?p.speed:(lastPose?Math.hypot(p.x-lastPose.x,p.z-lastPose.z)/Math.max(.1,(now-lastSent)/1000):0);
-  const pose={x:p.x,y:p.y,z:p.z,h:p.h,mode:p.mode,car:p.car,speed:Math.max(-100,Math.min(100,speed))};
+  const pose={x:p.x,y:p.y,z:p.z,h:p.h,mode:p.mode,car:p.car,speed:Math.max(-100,Math.min(100,speed)),parked:p.parked||null,extraParked:p.extraParked||null};
   socket.send(JSON.stringify({type:'state',pose}));lastSent=now;lastPose=p;
  },
  drawMap(ctx,local,x,y,scale,size,big){

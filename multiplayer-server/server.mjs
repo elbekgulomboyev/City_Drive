@@ -9,12 +9,17 @@ const ALPHABET='ABCDEFGHJKLMNPQRSTUVWXYZ23456789';
 const cleanName=v=>typeof v==='string'?(v.replace(/[\x00-\x1f\x7f\u202a-\u202e\u2066-\u2069]/g,'').trim().slice(0,24)||'O‘yinchi'):'O‘yinchi';
 const number=(v,min,max)=>typeof v==='number'&&Number.isFinite(v)&&v>=min&&v<=max;
 const codeOf=()=>Array.from(randomBytes(6),b=>ALPHABET[b%ALPHABET.length]).join('');
+const q=n=>Math.round(n*100)/100;
+function parkedCar(p){
+ if(!p||!number(p.x,-590,590)||!number(p.y,-40,150)||!number(p.z,-510,510)||
+    !number(p.h,-100000,100000)||typeof p.car!=='string'||!p.car.trim())return null;
+ return {x:q(p.x),y:q(p.y),z:q(p.z),h:q(Math.atan2(Math.sin(p.h),Math.cos(p.h))),car:p.car.slice(0,48)};
+}
 function pose(p){
  if(!p||!number(p.x,-590,590)||!number(p.z,-510,510)||!number(p.y,-40,150)||!number(p.h,-100000,100000)||
    !['walk','car'].includes(p.mode)||!number(p.speed,-100,100))return null;
  const car=p.mode==='car'&&typeof p.car==='string'?p.car.slice(0,48):'';
- const q=n=>Math.round(n*100)/100;
- return {x:q(p.x),y:q(p.y),z:q(p.z),h:q(Math.atan2(Math.sin(p.h),Math.cos(p.h))),mode:p.mode,car,speed:q(p.speed)};
+ return {x:q(p.x),y:q(p.y),z:q(p.z),h:q(Math.atan2(Math.sin(p.h),Math.cos(p.h))),mode:p.mode,car,speed:q(p.speed),parked:parkedCar(p.parked),extraParked:parkedCar(p.extraParked)};
 }
 export function createServer({origins=(process.env.ALLOWED_ORIGINS||'https://city-drive-7sw7.onrender.com').split(',').map(s=>s.trim()),maxRooms=MAX_ROOMS}={}){
  const rooms=new Map();
@@ -88,7 +93,7 @@ export function createServer({origins=(process.env.ALLOWED_ORIGINS||'https://cit
  // One compact, bounded snapshot at 10Hz keeps phones and mobile data light.
  const snapshots=setInterval(()=>{
   for(const r of rooms.values()){
-   const players=Array.from(r.players.values()).filter(c=>c.pose&&Date.now()-c.lastPose<5000).map(c=>({id:c.id,name:c.name,...c.pose}));
+   const players=Array.from(r.players.values()).filter(c=>c.pose&&Date.now()-c.lastPose<5000).map(c=>({id:c.id,name:c.name,slot:c.slot,...c.pose}));
    if(players.length)broadcast(r,{type:'snapshot',players});
    else broadcast(r,{type:'snapshot',players:[]});
   }
