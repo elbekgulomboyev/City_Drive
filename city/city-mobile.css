@@ -342,3 +342,46 @@ body.m.play.car:not(.mapbig):not(.defeated):not(.city-mission-open) #driftToggle
 @media(max-height:220px) and (orientation:landscape){
  body.m.play.car:not(.mapbig):not(.defeated):not(.city-mission-open) #driftToggle{height:27px}
 }
+
+
+/* Mobile steering preference: more thumb separation without moving the right pedals. */
+#steeringWheel{display:none!important}
+body.m.play.car{
+ --arrow-gap:clamp(14px,4.3vh,24px);
+ --wheel-size:min(var(--joy-size),calc(var(--pedal) * 1.68));
+}
+body.m.play.car #moveControls{gap:var(--arrow-gap)}
+body.m.play.car:not(.mapbig) #mobileSpeedometer{width:calc(2 * var(--pedal) + var(--arrow-gap))}
+body.m.play.car[data-steering="wheel"] #moveControls #bL,
+body.m.play.car[data-steering="wheel"] #moveControls #bR{display:none!important}
+body.m.play.car[data-steering="wheel"]:not(.mapbig):not(.defeated) #moveControls #steeringWheel{
+ display:grid!important;place-items:center;width:var(--wheel-size);height:var(--wheel-size);
+ border:0;border-radius:50%;background:#0d18252b;box-shadow:none;padding:0;overflow:visible;touch-action:none;
+}
+#steeringWheelRotor{position:relative;display:block;width:100%;height:100%;border-radius:50%;pointer-events:none;transition:transform .15s ease-out}
+#steeringWheel[data-held] #steeringWheelRotor{transition:none}
+#steeringWheel .wheel-ring{
+ position:absolute;inset:2%;border:clamp(9px,3.4vh,15px) solid #172430e6;border-radius:50%;
+ box-shadow:inset 0 0 0 1.5px #e6eef080,0 0 0 1.5px #e6eef098,0 3px 7px #0005;
+}
+#steeringWheel .wheel-spoke{position:absolute;top:43%;height:13%;width:43%;background:linear-gradient(#aeb9c2dd,#53636fe6);border:1px solid #cdd8e17a;transform-origin:center;clip-path:polygon(0 0,100% 15%,100% 85%,0 100%)}
+#steeringWheel .wheel-spoke.left{left:8%;transform:rotate(8deg)}
+#steeringWheel .wheel-spoke.right{right:8%;transform:rotate(-8deg) scaleX(-1)}
+#steeringWheel .wheel-spoke.lower{left:44%;top:50%;width:12%;height:40%;clip-path:polygon(0 0,100% 0,70% 100%,30% 100%)}
+#steeringWheel .wheel-hub{position:absolute;left:50%;top:50%;width:32%;height:29%;border-radius:36%;transform:translate(-50%,-50%);background:linear-gradient(145deg,#3a4b58,#14202de8);border:1.5px solid #adbac48a;box-shadow:0 2px 4px #0006}
+#steeringWheel .wheel-center-mark{position:absolute;top:2%;left:47%;width:6%;height:11%;background:#ffcf55;border-radius:2px;box-shadow:0 0 3px #0006}
+body.m.play.car[data-steering="wheel"]:not(.mapbig) #mobileSpeedometer{
+ width:var(--wheel-size);bottom:calc(var(--hud-bottom) + 20px + var(--wheel-size) + 10px);
+}
+/* Keep the controls separate on smaller landscape devices. */
+@media(max-width:550px) and (orientation:landscape){
+ body.m.play.car:not(.mapbig):not(.defeated):not(.city-mission-open) #driftToggle{top:calc(var(--hud-top) + 38px)}
+}
+
+@media(max-width:470px) and (orientation:landscape){
+ body.m.play:not(.mapbig):not(.defeated) #economyHud{left:calc(var(--hud-left) + 27px);gap:2px}
+ body.m.play:not(.mapbig):not(.defeated) #hudMoney{font-size:10px;padding:4px 4px}
+ body.m.play:not(.mapbig):not(.defeated) #missionGameOpen,body.m.play:not(.mapbig):not(.defeated) #taxiGameOpen{min-height:24px;font-size:8px;padding:3px 4px}
+ body.m.play:not(.mapbig):not(.defeated) #gameMenuHome,body.m.play:not(.mapbig):not(.defeated) #gameSettingsOpen{width:24px;height:24px;padding:3px}
+ body.m.play:not(.mapbig):not(.defeated) #gameMenuHome svg,body.m.play:not(.mapbig):not(.defeated) #gameSettingsOpen svg{width:16px;height:16px}
+}

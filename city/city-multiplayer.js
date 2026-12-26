@@ -197,6 +197,10 @@ root.CityMultiplayer={
   const pose={x:p.x,y:p.y,z:p.z,h:p.h,mode:p.mode,car:p.car,speed:Math.max(-100,Math.min(100,speed)),parked:p.parked||null,extraParked:p.extraParked||null};
   socket.send(JSON.stringify({type:'state',pose}));lastSent=now;lastPose=p;
  },
+ keepAlive(){
+  // Re-send a frozen transform while the local game settings are open.
+  if(lastPose&&started&&session)this.tick(0,{...lastPose,speed:0});
+ },
  drawMap(ctx,local,x,y,scale,size,big){
   if(!session)return;
   ctx.save();for(const p of targets.values()){const u=x+(p.x-local.x)*scale,v=y+(p.z-local.z)*scale;if(u<4||v<4||u>size-4||v>size-4)continue;

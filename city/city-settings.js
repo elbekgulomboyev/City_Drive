@@ -4,11 +4,11 @@
 const KEY='city-drive-settings-v1';
 const defaults=Object.freeze({
  master:100,engine:100,effects:100,sensitivity:100,distance:'normal',invertY:false,
- controlSize:'normal',controlOpacity:100,fps:true,minimap:true,shadows:true,time:'day',weather:'clear',drift:true
+ controlSize:'normal',controlOpacity:100,steering:'arrows',fps:true,minimap:true,shadows:true,time:'day',weather:'clear',drift:true
 });
 const types={
  master:[0,100],engine:[0,100],effects:[0,100],sensitivity:[50,180],controlOpacity:[35,100],
- distance:['near','normal','far'],controlSize:['small','normal','large'],time:['day','night','auto'],weather:['clear','rain','storm','auto']
+ distance:['near','normal','far'],steering:['arrows','wheel'],controlSize:['small','normal','large'],time:['day','night','auto'],weather:['clear','rain','storm','auto']
 };
 function clean(key,value){
  const def=defaults[key],rules=types[key];
@@ -31,6 +31,7 @@ function applyDisplay(doc=root.document){
  b.classList.toggle('city-fps-off',!current.fps);
  b.classList.toggle('city-minimap-off',!current.minimap);
  b.setAttribute('data-control-size',current.controlSize);
+ b.setAttribute('data-steering',current.steering);
  b.style.setProperty('--city-control-opacity',String(current.controlOpacity/100));
  const drift=doc.getElementById('driftToggle'),switchEl=doc.getElementById('setting-drift');
  if(drift){drift.setAttribute('aria-pressed',String(current.drift));drift.textContent=current.drift?'DRIFT: ON':'DRIFT: OFF';}
@@ -38,17 +39,19 @@ function applyDisplay(doc=root.document){
 }
 function set(key,value){
  if(!Object.prototype.hasOwnProperty.call(defaults,key))return false;
- const prev=current[key];current[key]=clean(key,value);persist();applyDisplay();
+ const prev=current[key];current[key]=clean(key,value);if(key==='steering'&&prev!==current[key])root.cityResetTouch?.();persist();applyDisplay();refreshFields();
  if(key==='shadows'&&prev!==current[key])root.cityRefreshQuality?.();
+ if((key==='time'||key==='weather')&&prev!==current[key])root.cityApplyLiveSetting?.(key,current[key]);
  return true;
 }
-function reset(){current={...defaults};persist();applyDisplay();root.cityRefreshQuality?.();}
+function reset(){if(current.steering!==defaults.steering)root.cityResetTouch?.();current={...defaults};persist();applyDisplay();refreshFields();root.cityRefreshQuality?.();for(const key of ['time','weather'])root.cityApplyLiveSetting?.(key,current[key]);}
 function volume(channel){return current.master/100*(current[channel]??100)/100;}
 function sensitivity(){return current.sensitivity/100;}
 function distance(){return current.distance==='near'?.78:current.distance==='far'?1.25:1;}
+function refreshFields(doc=root.document){if(!doc)return;for(const key of Object.keys(defaults))doc.getElementById('setting-'+key)?.cityRefreshSetting?.();}
 function bind(doc,quality){
  const controls=[];
- for(const key of ['shadows','fps','minimap','master','engine','effects','sensitivity','distance','invertY','controlSize','controlOpacity','time','weather','drift']){
+ for(const key of ['shadows','fps','minimap','master','engine','effects','sensitivity','distance','invertY','controlSize','controlOpacity','steering','time','weather','drift']){
   const el=doc.getElementById('setting-'+key);
   if(!el)continue;
   controls.push(el);
@@ -78,6 +81,43 @@ function bind(doc,quality){
  applyDisplay(doc);
  return controls;
 }
-root.CitySettings={get,set,reset,bind,volume,sensitivity,distance,defaults};
-if(root.document)applyDisplay();
+function installGameDialog(doc){
+ const button=doc.getElementById('gameSettingsOpen'),pane=doc.getElementById('gameSettingsDialog'),close=doc.getElementById('gameSettingsClose'),content=doc.getElementById('gameSettingsContent'),settings=doc.getElementById('menuSettings');
+ if(!button||!pane||!close||!content||!settings)return;
+ const originalParent=settings.parentNode,originalNext=settings.nextSibling;let open=false,keepAlive=null;
+ const eligible=()=>doc.body.classList.contains('play')&&
+  !['mapbig','defeated','city-mission-open','city-return-open','city-home-service-open'].some(c=>doc.body.classList.contains(c))&&
+  !root.cityEconomyPaused&&!root.cityLoading&&!root.cityDefeated&&!root.cityBoardingBusy&&!root.cityTaxiBoarding&&
+  !doc.documentElement.hasAttribute('data-cd-update-gate');
+ const show=()=>{
+  if(open||!eligible())return false;
+  open=true;root.cityEconomyPaused=true;doc.body.classList.add('city-settings-open');
+  root.cityMissionPause?.();content.appendChild(settings);settings.hidden=false;refreshFields(doc);
+  pane.hidden=false;button.setAttribute('aria-expanded','true');close.focus?.();
+  // A paused online player remains visible in the shared room.
+  if(root.CityMultiplayer?.active()){root.CityMultiplayer.keepAlive?.();keepAlive=root.setInterval(()=>root.CityMultiplayer?.keepAlive?.(),1000);}
+  return true;
+ };
+ const dismiss=()=>{
+  if(!open)return false;
+  open=false;if(keepAlive!==null){root.clearInterval(keepAlive);keepAlive=null;}
+  pane.hidden=true;button.setAttribute('aria-expanded','false');settings.hidden=true;originalParent.insertBefore(settings,originalNext);
+  doc.body.classList.remove('city-settings-open');root.cityEconomyPaused=false;root.cityMissionResume?.();if(doc.body.classList.contains('m'))button.focus?.();return true;
+ };
+ button.setAttribute('aria-expanded','false');button.addEventListener('click',show);close.addEventListener('click',dismiss);
+ pane.addEventListener('click',event=>{if(event.target===pane)dismiss();});
+ doc.addEventListener('keydown',event=>{
+  if(!open)return;
+  if(event.key==='Escape'){event.preventDefault();dismiss();}
+  else if(event.key==='Tab'){
+   const fields=[close,...Array.from(settings.querySelectorAll('button,select,input')).filter(e=>!e.disabled&&!e.hidden)];
+   const index=fields.indexOf(doc.activeElement),next=index<0?(event.shiftKey?fields.length-1:0):(index+(event.shiftKey?-1:1)+fields.length)%fields.length;
+   event.preventDefault();fields[next]?.focus();
+  }else if(!pane.contains(doc.activeElement))event.preventDefault();
+  event.stopImmediatePropagation(); // no driving, firing, mission or camera shortcuts through the dialog
+ },true);
+ return {show,dismiss};
+}
+root.CitySettings={get,set,reset,bind,volume,sensitivity,distance,defaults,refreshFields,installGameDialog};
+if(root.document){applyDisplay();installGameDialog(root.document);}
 })(typeof window!=='undefined'?window:globalThis);

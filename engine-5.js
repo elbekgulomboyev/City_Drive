@@ -849,6 +849,15 @@
  const weather=window.CityAnimations?.weather(THREE,scene,{quality:()=>($('quality').value==='sharp'?'low':$('quality').value),onMode:v=>{if(weatherButton){weatherButton.textContent={clear:'☀',rain:'☂',storm:'ϟ',auto:'↻'}[v];weatherButton.title={clear:'Ochiq havo',rain:'Yomg‘ir',storm:'Momaqaldiroq',auto:'Avtomatik ob-havo'}[v];}}});
  const fx=window.CityEffects?.create(THREE,scene);
  weather?.set(window.CitySettings?.get('weather')||'clear');
+ window.cityApplyLiveSetting=(key,value)=>{
+  if(!started||!running||window.cityLoading)return;
+  if(key==='weather'){if(weather?.mode!==value)weather?.set(value);}
+  if(key==='time'){
+   autoDay=procedural&&value==='auto';dayClock=0;
+   if(value!=='auto')setNight(value==='night');
+   $('autoDay').textContent=(M?'':'T · ')+(autoDay?'AUTO: ON':'AUTO: OFF');
+  }
+ };
  const cycleWeather=()=>{if(!weather||!started||window.cityDefeated)return;const modes=['clear','rain','storm','auto'],v=modes[(modes.indexOf(weather.mode)+1)%modes.length];weather.set(v);window.CitySettings?.set('weather',v);toast(weatherButton.title);};
  weatherButton?.addEventListener('click',cycleWeather);addEventListener('keydown',e=>{if(e.code==='KeyV'&&!e.repeat)cycleWeather();});
  let lastWeather=null,onlineLastCar=null;

@@ -68,7 +68,7 @@ body.play.combat-armed:not(.mapbig):not(.car) #combatCross{display:block}
 #combatHit[hidden]{display:none!important}
 @media(max-width:560px){body.play.combat-ready:not(.mapbig):not(.car) #combatSelect{top:110px;padding:8px 11px;min-width:120px;font-size:12px}body.play.combat-armed:not(.mapbig):not(.car) #combatReload:not([hidden]){top:150px;font-size:11px}}
 </style>
-<link rel="stylesheet" href="city/city-mobile.css?v=10.6.1"><link rel="stylesheet" href="city/city-menu.css?v=10.4.6"><link rel="stylesheet" href="city/city-economy.css?v=10.6.1-hud2"><style>#weatherFlash{position:fixed;inset:0;background:#eaf5ff;opacity:0;pointer-events:none;z-index:2}#weatherToggle{display:none}body.play #weatherToggle{display:block}body.play:not(.m) #weatherToggle{position:fixed;right:16px;top:213px;z-index:4;width:44px;height:38px;background:#102031df;border:1px solid #ffffff65;border-radius:8px;color:white;font-size:19px;cursor:pointer}body.mapbig #weatherToggle{display:none!important}</style>
+<link rel="stylesheet" href="city/city-mobile.css?v=steering1"><link rel="stylesheet" href="city/city-menu.css?v=steering1"><link rel="stylesheet" href="city/city-economy.css?v=10.6.1-hud2"><style>#weatherFlash{position:fixed;inset:0;background:#eaf5ff;opacity:0;pointer-events:none;z-index:2}#weatherToggle{display:none}body.play #weatherToggle{display:block}body.play:not(.m) #weatherToggle{position:fixed;right:16px;top:213px;z-index:4;width:44px;height:38px;background:#102031df;border:1px solid #ffffff65;border-radius:8px;color:white;font-size:19px;cursor:pointer}body.mapbig #weatherToggle{display:none!important}</style>
 
 <style id="cd-loading-style">
 /* A shared, lightweight start and city-loading design. Reuse the local menu artwork. */
@@ -119,15 +119,15 @@ body.play.combat-armed:not(.mapbig):not(.car) #combatCross{display:block}
 </style>
 
 <style id="city-return-menu-style">
-#gameMenuHome{
+:is(#gameMenuHome,#gameSettingsOpen){
  display:inline-grid;place-items:center;flex:none;width:34px;height:34px;padding:4px;
  border:1px solid #b4c2d16b;border-radius:6px;background:#14232fdb;color:#ffe3a3;cursor:pointer;touch-action:manipulation
 }
-#gameMenuHome svg{display:block;width:20px;height:20px;pointer-events:none}
-#gameMenuHome:active{filter:brightness(1.4)}
-body.m.play #gameMenuHome{width:30px;height:30px;padding:4px}
-body.m.play #gameMenuHome svg{width:18px;height:18px}
-@media(max-width:640px) and (orientation:landscape){body.m.play #gameMenuHome{width:27px;height:27px;padding:3px}}
+:is(#gameMenuHome,#gameSettingsOpen) svg{display:block;width:20px;height:20px;pointer-events:none}
+:is(#gameMenuHome,#gameSettingsOpen):active{filter:brightness(1.4)}
+body.m.play :is(#gameMenuHome,#gameSettingsOpen){width:30px;height:30px;padding:4px}
+body.m.play :is(#gameMenuHome,#gameSettingsOpen) svg{width:18px;height:18px}
+@media(max-width:640px) and (orientation:landscape){body.m.play :is(#gameMenuHome,#gameSettingsOpen){width:27px;height:27px;padding:3px}}
 #gameMenuExitDialog{position:fixed;inset:0;z-index:28;display:grid;place-items:center;padding:14px;background:#060b13bc;touch-action:none;pointer-events:auto}
 #gameMenuExitDialog[hidden]{display:none!important}
 .game-menu-exit-card{width:min(408px,94vw);max-height:calc(100dvh - 28px);overflow:auto;display:grid;gap:15px;padding:22px;border:1px solid #7590a77a;border-radius:13px;background:#131f2c;box-shadow:0 15px 50px #000a;color:#f4f7fa;text-align:center}
@@ -136,7 +136,7 @@ body.m.play #gameMenuHome svg{width:18px;height:18px}
 .game-menu-exit-actions{display:grid;grid-template-columns:1fr 1fr;gap:9px}
 .game-menu-exit-actions button{min-height:44px;border:1px solid #9aafc44f;border-radius:7px;background:#243343;color:#f2f6fa;font:750 14px system-ui;padding:11px 8px;cursor:pointer;touch-action:manipulation}
 #gameMenuConfirm{background:#ffd040;color:#111820;border-color:#ffd040}
-#gameMenuHome:focus-visible,.game-menu-exit-actions button:focus-visible{outline:2px solid #fff;outline-offset:2px}
+:is(#gameMenuHome,#gameSettingsOpen):focus-visible,.game-menu-exit-actions button:focus-visible{outline:2px solid #fff;outline-offset:2px}
 body.city-return-open #economyHud,body.city-return-open #moveControls,body.city-return-open #actionControls,body.city-return-open #mapTools{pointer-events:none!important}
 @media(max-height:440px) and (orientation:landscape){.game-menu-exit-card{gap:11px;padding:18px}.game-menu-exit-card p{font-size:13px}}
 </style>
@@ -256,6 +256,7 @@ button.home-zone-primary{background:#ffd040;border-color:#ffd040;color:#15212b}
           <section class="settings-group"><h3>Kamera</h3>
             <div class="setting-row setting-slider"><label for="setting-sensitivity">Sezgirlik</label><output id="value-sensitivity" for="setting-sensitivity">100%</output><input id="setting-sensitivity" type="range" min="50" max="180" step="5" value="100"></div><label class="setting-select" for="setting-distance"><span>Kamera masofasi</span><select id="setting-distance"><option value="near">Yaqin</option><option value="normal" selected>O‘rtacha</option><option value="far">Uzoq</option></select></label><label class="setting-toggle" for="setting-invertY"><span>Vertikal yo‘nalishni teskari qilish</span><input id="setting-invertY" type="checkbox"></label></section>
           <section class="settings-group"><h3>Boshqaruv</h3>
+            <label class="setting-select" for="setting-steering"><span>Haydash boshqaruvi</span><select id="setting-steering"><option value="arrows" selected>Strelkalar</option><option value="wheel">Rul</option></select></label>
             <label class="setting-toggle" for="setting-drift"><span>Drift</span><input id="setting-drift" type="checkbox" checked></label>
             <label class="setting-select" for="setting-controlSize"><span>Tugmalar o‘lchami</span><select id="setting-controlSize"><option value="small">Kichik</option><option value="normal" selected>O‘rtacha</option><option value="large">Katta</option></select></label><div class="setting-row setting-slider"><label for="setting-controlOpacity">Tugmalar ko‘rinishi</label><output id="value-controlOpacity" for="setting-controlOpacity">100%</output><input id="setting-controlOpacity" type="range" min="35" max="100" step="5" value="100"></div></section>
           <section class="settings-group"><h3>O‘yin muhiti</h3>
@@ -265,7 +266,7 @@ button.home-zone-primary{background:#ffd040;border-color:#ffd040;color:#15212b}
       </div>
       <div id="menuControls" hidden>
         <div class="menu-help-desktop"><dl><dt>W A S D</dt><dd>Harakatlanish / haydash</dd><dt>E</dt><dd>Mashinaga kirish / tushish</dd><dt>Space</dt><dd>Sakrash / qo‘l tormozi</dd><dt>Sichqoncha</dt><dd>Kamera</dd><dt>N / M</dt><dd>Kun va tun / xarita</dd><dt>J</dt><dd>Missiyalar</dd></dl></div>
-        <div class="menu-help-mobile"><dl><dt>Joystik</dt><dd>Harakatlanish</dd><dt>Gaz / tormoz</dt><dd>Haydash, to‘xtash va drift</dd><dt>Qo‘l tormozi (P)</dt><dd>Orqa g‘ildiraklarni bloklash va drift</dd><dt>D / R</dt><dd>Oldinga / orqaga</dd><dt>Kirish / tushish</dt><dd>Avtomobilga o‘tirish yoki chiqish</dd><dt>Ekranni surish</dt><dd>Kamera</dd></dl></div>
+        <div class="menu-help-mobile"><dl><dt>Joystik</dt><dd>Harakatlanish</dd><dt>Strelkalar / rul</dt><dd>Burilish (Sozlamalardan tanlanadi)</dd><dt>Gaz / tormoz</dt><dd>Haydash, to‘xtash va drift</dd><dt>Qo‘l tormozi (P)</dt><dd>Orqa g‘ildiraklarni bloklash va drift</dd><dt>D / R</dt><dd>Oldinga / orqaga</dd><dt>Kirish / tushish</dt><dd>Avtomobilga o‘tirish yoki chiqish</dd><dt>Ekranni surish</dt><dd>Kamera</dd></dl></div>
       </div>
       <div id="menuGarage" class="menu-section" hidden>
         <p id="garageHelp">Boshlang‘ich avtomobilni tanlang.</p>
@@ -328,7 +329,8 @@ button.home-zone-primary{background:#ffd040;border-color:#ffd040;color:#15212b}
   })();
 </script>
 <div id="hud"><div class="logo"><b>CITY</b> DRIVE</div><div id="info"></div><div id="dayState" hidden>KUN</div></div>
-<div id="economyHud"><strong id="hudMoney">$ 5 000</strong><button type="button" id="missionGameOpen" aria-label="Missiyalar" title="J — missiyalar"><span id="missionHudText">MISSIYA</span></button><button type="button" id="taxiGameOpen" aria-label="Taksi qilish" aria-pressed="false" title="Taksi qilish">TAKSI QILISH</button><button type="button" id="gameMenuHome" aria-label="Bosh menyuga qaytish" title="H — Bosh menyu"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 10.5 12 3l9 7.5M5.5 9.5V21h13V9.5M10 21v-7h4v7"/></svg></button></div>
+<div id="economyHud"><strong id="hudMoney">$ 5 000</strong><button type="button" id="missionGameOpen" aria-label="Missiyalar" title="J — missiyalar"><span id="missionHudText">MISSIYA</span></button><button type="button" id="taxiGameOpen" aria-label="Taksi qilish" aria-pressed="false" title="Taksi qilish">TAKSI QILISH</button><button type="button" id="gameMenuHome" aria-label="Bosh menyuga qaytish" title="H — Bosh menyu"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 10.5 12 3l9 7.5M5.5 9.5V21h13V9.5M10 21v-7h4v7"/></svg></button><button type="button" id="gameSettingsOpen" aria-label="Sozlamalar" title="Sozlamalar" aria-haspopup="dialog"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9.02 4.79 L10.25 4.40 L10.42 2.02 L13.58 2.02 L13.75 4.40 L14.98 4.79 L16.13 5.39 L17.94 3.83 L20.17 6.06 L18.61 7.87 L19.21 9.02 L19.60 10.25 L21.98 10.42 L21.98 13.58 L19.60 13.75 L19.21 14.98 L18.61 16.13 L20.17 17.94 L17.94 20.17 L16.13 18.61 L14.98 19.21 L13.75 19.60 L13.58 21.98 L10.42 21.98 L10.25 19.60 L9.02 19.21 L7.87 18.61 L6.06 20.17 L3.83 17.94 L5.39 16.13 L4.79 14.98 L4.40 13.75 L2.02 13.58 L2.02 10.42 L4.40 10.25 L4.79 9.02 L5.39 7.87 L3.83 6.06 L6.06 3.83 L7.87 5.39 Z"/><circle cx="12" cy="12" r="3.1"/></svg></button></div>
+<section id="gameSettingsDialog" class="settings-open" role="dialog" aria-modal="true" aria-labelledby="gameSettingsTitle" hidden><div class="menu-panel-card"><header><h2 id="gameSettingsTitle">Sozlamalar</h2><button type="button" id="gameSettingsClose" aria-label="Yopish">×</button></header><div id="gameSettingsContent"></div></div></section>
 <section id="gameMenuExitDialog" role="dialog" aria-modal="true" aria-labelledby="gameMenuExitTitle" hidden>
  <div class="game-menu-exit-card">
    <h2 id="gameMenuExitTitle">Bosh menyuga qaytish?</h2>
@@ -409,7 +411,7 @@ button.home-zone-primary{background:#ffd040;border-color:#ffd040;color:#15212b}
   <div class="gauge-gear" aria-label="Avtomatik uzatma"><span id="gaugeGear">D1</span></div>
   <span id="gaugeHealth" hidden></span>
 </div>
-<div id="moveControls"><div class="mb w" id="joy" aria-label="Harakatlanish"><div id="knob"></div></div><button class="mb c" id="bL" type="button" aria-label="Chapga">◀</button><button class="mb c" id="bR" type="button" aria-label="O‘ngga">▶</button></div>
+<div id="moveControls"><div class="mb w" id="joy" aria-label="Harakatlanish"><div id="knob"></div></div><button class="mb c" id="bL" type="button" aria-label="Chapga">◀</button><button class="mb c" id="bR" type="button" aria-label="O‘ngga">▶</button><button class="mb c" id="steeringWheel" type="button" aria-label="Rul — burish uchun aylantiring"><span id="steeringWheelRotor" aria-hidden="true"><span class="wheel-ring"></span><span class="wheel-spoke left"></span><span class="wheel-spoke right"></span><span class="wheel-spoke lower"></span><span class="wheel-hub"></span><span class="wheel-center-mark"></span></span></button></div>
 <div id="gearSelector" role="group" aria-label="Uzatma yo‘nalishi">
   <button id="gearD" type="button" aria-label="D — oldinga yurish" aria-pressed="true" title="D — oldinga yurish (X — almashtirish)">D</button>
   <button id="gearR" type="button" aria-label="R — orqaga yurish" aria-pressed="false" title="R — orqaga yurish (X — almashtirish)">R</button>
@@ -518,7 +520,7 @@ THE SOFTWARE.
 <script defer data-cd-boot src="city/city-tint.js?v=8.0"></script>
 <script defer data-cd-boot src="city/city-mustang-seals.js?v=8.0"></script>
 <script defer data-cd-boot src="city/city-driver.js?v=8.0"></script>
-<script defer data-cd-boot src="city/city-settings.js?v=10.5.5"></script>
+<script defer data-cd-boot src="city/city-settings.js?v=steering1"></script>
 <script defer data-cd-boot src="city/city-economy.js?v=10.6.0"></script>
 <script defer data-cd-boot src="city/city-taxi.js?v=10.4.7"></script>
 <script defer data-cd-boot src="city/city-quality.js?v=10.6.0"></script>
@@ -545,11 +547,11 @@ THE SOFTWARE.
 <script defer data-cd-boot src="city/city-popup-lights.js?v=8.4"></script>
 <script defer data-cd-boot src="city/city-garage.js?v=10.2.5"></script>
 <script defer data-cd-boot src="city/city-police.js?v=9.8"></script>
-<script defer data-cd-boot src="engine-5.js?v=10.6.1"></script>
-<script defer data-cd-boot src="city/city-mobile.js?v=10.2"></script>
+<script defer data-cd-boot src="engine-5.js?v=steering1"></script>
+<script defer data-cd-boot src="city/city-mobile.js?v=steering1"></script>
 <script defer data-cd-boot src="city/city-menu.js?v=10.5.5"></script>
 <script defer data-cd-boot src="city/city-return-menu.js"></script>
-<script defer data-cd-boot src="city/city-multiplayer.js?v=1"></script>
+<script defer data-cd-boot src="city/city-multiplayer.js?v=steering1"></script>
 <script>
   // Deferred scripts execute in their original order before DOMContentLoaded.
   document.addEventListener('DOMContentLoaded',()=>{

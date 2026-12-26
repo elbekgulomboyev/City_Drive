@@ -212,3 +212,15 @@ body:not(.play){touch-action:pan-y}
   #menuPanel.settings-open header{margin-bottom:7px;padding-bottom:7px}
 }
 @media(max-width:520px){.settings-grid{grid-template-columns:minmax(0,1fr)}}
+
+
+/* The gameplay gear button opens the same settings fields as the main menu. */
+#gameSettingsDialog{position:fixed;inset:0;z-index:29;display:grid;place-items:center;padding:12px;background:#060a11c4;touch-action:pan-y}
+#gameSettingsDialog[hidden]{display:none!important}
+#gameSettingsDialog .menu-panel-card{width:min(820px,92vw);max-height:calc(100dvh - 24px);display:flex;flex-direction:column;overflow:hidden;padding:clamp(12px,2.5vh,24px)}
+#gameSettingsDialog header{flex:none;padding-bottom:8px;margin-bottom:8px;border-bottom:1px solid #8fa9bf26}
+#gameSettingsClose{width:42px;height:42px;border:1px solid #94a9b94d;background:#243341;border-radius:7px;font-size:28px;color:#fff;cursor:pointer;touch-action:manipulation}
+#gameSettingsContent{min-height:0;flex:1 1 auto;overflow:auto;overscroll-behavior:contain;touch-action:pan-y;padding:2px 5px 4px 2px;scrollbar-width:thin;scrollbar-color:#65798c #111d2a}
+#gameSettingsDialog #menuSettings{display:block}
+body.city-settings-open{touch-action:pan-y}
+body.city-settings-open #moveControls,body.city-settings-open #actionControls,body.city-settings-open #mapTools,body.city-settings-open #economyHud{pointer-events:none!important}
