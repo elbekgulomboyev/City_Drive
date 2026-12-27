@@ -355,23 +355,59 @@ body.m.play.car:not(.mapbig) #mobileSpeedometer{width:calc(2 * var(--pedal) + va
 body.m.play.car[data-steering="wheel"] #moveControls #bL,
 body.m.play.car[data-steering="wheel"] #moveControls #bR{display:none!important}
 body.m.play.car[data-steering="wheel"]:not(.mapbig):not(.defeated) #moveControls #steeringWheel{
- display:grid!important;place-items:center;width:var(--wheel-size);height:var(--wheel-size);
- border:0;border-radius:50%;background:#0d18252b;box-shadow:none;padding:0;overflow:visible;touch-action:none;
+ display:grid!important;grid-template:100% / 100%;place-items:center;width:var(--wheel-size);height:var(--wheel-size);
+ aspect-ratio:1;min-width:0;min-height:0;appearance:none;-webkit-appearance:none;
+ border:0;border-radius:50%;background:transparent;box-shadow:none;padding:0;overflow:visible;touch-action:none;
 }
-#steeringWheelRotor{position:relative;display:block;width:100%;height:100%;border-radius:50%;pointer-events:none;transition:transform .15s ease-out}
+#steeringWheelRotor{
+ position:relative;display:block;width:100%;height:100%;aspect-ratio:1;border-radius:50%;
+ isolation:isolate;pointer-events:none;transform-origin:50% 50%;transition:transform .15s ease-out;
+}
 #steeringWheel[data-held] #steeringWheelRotor{transition:none}
+body.m.play #moveControls #steeringWheel:active{filter:none}
+#steeringWheel:focus-visible{outline:2px solid #ffdf85;outline-offset:4px}
+/* The rim sits above the spoke ends. Leave the three openings transparent,
+   so the steering control looks like a real three-spoke wheel, not a disc. */
 #steeringWheel .wheel-ring{
- position:absolute;inset:2%;border:clamp(9px,3.4vh,15px) solid #172430e6;border-radius:50%;
- box-shadow:inset 0 0 0 1.5px #e6eef080,0 0 0 1.5px #e6eef098,0 3px 7px #0005;
+ position:absolute;display:block;inset:1%;z-index:2;border:clamp(10px,3.6vh,17px) solid #20252b;border-radius:50%;
+ box-shadow:inset 0 0 0 1px #747b83,inset 0 2px 4px #080b10cf,0 0 0 1px #080b10e0,0 2px 4px #0006;
 }
-#steeringWheel .wheel-spoke{position:absolute;top:43%;height:13%;width:43%;background:linear-gradient(#aeb9c2dd,#53636fe6);border:1px solid #cdd8e17a;transform-origin:center;clip-path:polygon(0 0,100% 15%,100% 85%,0 100%)}
-#steeringWheel .wheel-spoke.left{left:8%;transform:rotate(8deg)}
-#steeringWheel .wheel-spoke.right{right:8%;transform:rotate(-8deg) scaleX(-1)}
-#steeringWheel .wheel-spoke.lower{left:44%;top:50%;width:12%;height:40%;clip-path:polygon(0 0,100% 0,70% 100%,30% 100%)}
-#steeringWheel .wheel-hub{position:absolute;left:50%;top:50%;width:32%;height:29%;border-radius:36%;transform:translate(-50%,-50%);background:linear-gradient(145deg,#3a4b58,#14202de8);border:1.5px solid #adbac48a;box-shadow:0 2px 4px #0006}
-#steeringWheel .wheel-center-mark{position:absolute;top:2%;left:47%;width:6%;height:11%;background:#ffcf55;border-radius:2px;box-shadow:0 0 3px #0006}
+#steeringWheel .wheel-ring::before{
+ content:"";position:absolute;inset:calc(-1 * clamp(7px,2.7vh,13px));border-radius:50%;
+ border:1px solid #c4c9ce65;pointer-events:none;
+}
+#steeringWheel .wheel-spoke{
+ position:absolute;display:block;z-index:1;top:43%;height:14%;width:43%;
+ background:linear-gradient(180deg,#a6adb2 0%,#626b74 21%,#3d454d 70%,#242b33 100%);
+ transform-origin:center;clip-path:polygon(0 3%,100% 22%,100% 78%,0 97%);
+}
+#steeringWheel .wheel-spoke.left{left:8%;transform:rotate(6deg)}
+#steeringWheel .wheel-spoke.right{right:8%;transform:rotate(-6deg) scaleX(-1)}
+#steeringWheel .wheel-spoke.lower{
+ left:41%;top:51%;width:18%;height:40%;transform:none;
+ background:linear-gradient(90deg,#414a52,#a4adb5 45%,#68727b 62%,#384149);
+ clip-path:polygon(0 0,100% 0,72% 100%,28% 100%);
+}
+#steeringWheel .wheel-hub{
+ position:absolute;display:block;z-index:3;left:50%;top:50%;width:39%;height:32%;
+ border-radius:36% 36% 42% 42%;transform:translate(-50%,-50%);
+ background:linear-gradient(145deg,#363b41,#191e24 75%);
+ border:1px solid #6b747d;box-shadow:inset 0 1px 2px #ffffff24,0 1px 3px #0007;
+}
+#steeringWheel .wheel-hub::after{
+ content:"";position:absolute;left:50%;top:48%;width:21%;height:19%;
+ transform:translate(-50%,-50%);border-radius:50%;
+ background:linear-gradient(135deg,#cad1d5,#737e87);box-shadow:0 0 0 1px #131920;
+}
+#steeringWheel .wheel-center-mark{
+ position:absolute;display:block;z-index:4;top:2%;left:47.5%;width:5%;height:9%;
+ background:#eac769;border-radius:2px;box-shadow:0 0 2px #15191d;
+}
 body.m.play.car[data-steering="wheel"]:not(.mapbig) #mobileSpeedometer{
  width:var(--wheel-size);bottom:calc(var(--hud-bottom) + 20px + var(--wheel-size) + 10px);
+}
+@media(max-height:280px) and (orientation:landscape){
+ body.m.play.car[data-steering="wheel"]:not(.mapbig) #mobileSpeedometer{--dial:clamp(52px,23vh,65px)}
 }
 /* Keep the controls separate on smaller landscape devices. */
 @media(max-width:550px) and (orientation:landscape){
