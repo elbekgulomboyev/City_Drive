@@ -42,7 +42,7 @@ Object.assign(ctx,{yaw:0,pit:.4,lastLook:0,performance:{now:()=>123},clamp:(v,a,
 vm.runInContext(look+'\nlook(20,20);',ctx);
 assert(Math.abs(ctx.yaw+.18)<1e-9&&Math.abs(ctx.pit-.25)<1e-9,'actual look handler uses sensitivity and invert setting');
 assert.equal(ctx.lastLook,123);
-S.bind(doc,quality);nodes.resetSettings.dispatchEvent({type:'click'});assert.equal(quality.value,'auto');assert.equal(qualityChanged,1);assert.equal(S.volume('engine'),1);assert.equal(S.distance(),1);assert.equal(S.get('drift'),true);assert.equal(nodes.driftToggle.textContent,'DRIFT: ON');assert.equal(S.get('steering'),'arrows');assert.equal(S.get('time'),'day');assert.equal(S.get('weather'),'clear');
+S.bind(doc,quality);nodes.resetSettings.dispatchEvent({type:'click'});assert.equal(quality.value,'auto');assert.equal(qualityChanged,1);assert.equal(S.volume('engine'),1);assert.equal(S.distance(),1);assert.equal(S.get('drift'),true);assert.equal(nodes.driftToggle.textContent,'DRIFT: ON');assert.equal(S.get('steering'),'arrows');assert.equal(S.get('time'),'day');assert.equal(S.get('weather'),'snow');
 assert.equal(nodes['value-master'].textContent,'100%');assert(!classes.has('city-minimap-off'));
 assert(css.includes('body.city-minimap-off:not(.mapbig) #mm'));assert(css.includes('var(--city-control-opacity,1)'));assert(css.includes('[data-control-size="large"]'));
 assert(core.includes("volume=window.CitySettings?.volume('engine')"));assert(core.includes('get("shadows")!==false'));

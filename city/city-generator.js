@@ -361,7 +361,7 @@ function generate(raw,THREE,quality='auto',treeAsset,lampAsset,signalAsset){
   // The minimap still uses the original city boundary and shoreline coordinates.
   const riverPS=riverPoly.concat(rightPoly);areaData.unshift([0,riverPS]);
   // Flush batched static surfaces and instanced geometry. Exact clones share draw calls.
-  const obj=new THREE.Object3D(),renderBatches=[];
+  const obj=new THREE.Object3D(),renderBatches=[];let riverMesh=null;
   let instanceCount=signals?signals.placements.length*4:0,instanceDraws=signals?4:0,buildingDraws=0;
   for(const [id,b] of instances){
     const m=new THREE.InstancedMesh(b.geo,b.mat,b.items.length);m.name=id;m.castShadow=b.shadow;m.receiveShadow=id.includes('glow')?false:true;
@@ -372,7 +372,7 @@ function generate(raw,THREE,quality='auto',treeAsset,lampAsset,signalAsset){
   }
   for(const b of meshBatches.values()){
     if(!b.p.length)continue;const g=new THREE.BufferGeometry();g.setAttribute('position',new THREE.Float32BufferAttribute(b.p,3));g.setAttribute('uv',new THREE.Float32BufferAttribute(b.uv,2));g.computeVertexNormals();g.computeBoundingSphere();
-    const m=new THREE.Mesh(g,mats[b.kind]);m.name=b.tile===group?'terrain-'+b.kind:'surface-'+b.kind;m.material.side=THREE.DoubleSide;m.receiveShadow=true;b.tile.add(m);
+    const m=new THREE.Mesh(g,mats[b.kind]);m.name=b.tile===group?'terrain-'+b.kind:'surface-'+b.kind;m.material.side=THREE.DoubleSide;m.receiveShadow=true;b.tile.add(m);if(b.tile===group&&b.kind==='water')riverMesh=m;
   }
   const treeSystem=treePositions.length?root.CityTrees.create(THREE,treeAsset,treePositions,quality):null;
   if(treeSystem){group.add(treeSystem.group);treeSystem.update(raw.spawn||{x:0,z:0},true);}
@@ -441,7 +441,7 @@ function generate(raw,THREE,quality='auto',treeAsset,lampAsset,signalAsset){
     }
     return .025;
   }
-  return {group,layout,collision,home,data:mapData,tick,setRenderProfile,flatTrafficHeight,setNight:v=>lights.setNight(v),heightAt:walkHeightAt,walkRoutes,lampPositions,sidewalks,bridgeSpans,waterY,resolve:(p,r)=>collision.resolve(p,r),stats:mapData.stats,treeSystem,signals};
+  return {group,layout,collision,home,data:mapData,tick,setRenderProfile,flatTrafficHeight,setNight:v=>lights.setNight(v),heightAt:walkHeightAt,walkRoutes,lampPositions,sidewalks,bridgeSpans,waterY,riverMesh,winterMaterials:{asphalt:mats.asphalt,grass:mats.grass,paving:mats.paving,concrete:mats.concrete,roof:mats.roof,brick:mats.brick},resolve:(p,r)=>collision.resolve(p,r),stats:mapData.stats,treeSystem,signals};
 }
 root.CityGenerator={generate,load:async(url,THREE,quality)=>{const res=await fetch(url);if(!res.ok)throw Error('city-map.json topilmadi');const [raw,treeAsset,lampAsset,signalAsset]=await Promise.all([res.json(),root.CityTrees.load(THREE),root.CityLamps.load(THREE),root.CitySignals.load(THREE)]);return generate(raw,THREE,quality,treeAsset,lampAsset,signalAsset);}};
 })(window);

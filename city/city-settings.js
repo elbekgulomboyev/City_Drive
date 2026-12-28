@@ -4,11 +4,11 @@
 const KEY='city-drive-settings-v1';
 const defaults=Object.freeze({
  master:100,engine:100,effects:100,sensitivity:100,distance:'normal',invertY:false,
- controlSize:'normal',controlOpacity:100,steering:'arrows',fps:true,minimap:true,shadows:true,time:'day',weather:'clear',drift:true
+ controlSize:'normal',controlOpacity:100,steering:'arrows',fps:true,minimap:true,shadows:true,time:'day',weather:'snow',drift:true
 });
 const types={
  master:[0,100],engine:[0,100],effects:[0,100],sensitivity:[50,180],controlOpacity:[35,100],
- distance:['near','normal','far'],steering:['arrows','wheel'],controlSize:['small','normal','large'],time:['day','night','auto'],weather:['clear','rain','storm','auto']
+ distance:['near','normal','far'],steering:['arrows','wheel'],controlSize:['small','normal','large'],time:['day','night','auto'],weather:['snow','clear','rain','storm','auto']
 };
 function clean(key,value){
  const def=defaults[key],rules=types[key];
@@ -21,11 +21,14 @@ function clean(key,value){
 }
 function load(){
  let raw={};try{raw=JSON.parse(root.localStorage?.getItem(KEY)||'{}')||{};}catch(_){}
+ // Switch the old implicit clear-weather default to winter once; keep later explicit preferences.
+ if(!raw.winterWeatherVersion&&(!raw.weather||raw.weather==='clear'))raw.weather='snow';
  return Object.fromEntries(Object.keys(defaults).map(key=>[key,clean(key,raw[key])]));
 }
 let current=load();
 function get(key){return current[key];}
-function persist(){try{root.localStorage?.setItem(KEY,JSON.stringify(current));}catch(_){}}
+function persist(){try{root.localStorage?.setItem(KEY,JSON.stringify({...current,winterWeatherVersion:1}));}catch(_){}}
+persist();
 function applyDisplay(doc=root.document){
  const b=doc?.body;if(!b)return;
  b.classList.toggle('city-fps-off',!current.fps);

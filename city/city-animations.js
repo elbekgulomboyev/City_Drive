@@ -169,17 +169,17 @@ function weather(T,scene,{quality=()=> 'auto',onMode=()=>{}}={}){
  const max=360,positions=new Float32Array(max*6),geo=new T.BufferGeometry(),attr=new T.BufferAttribute(positions,3);attr.setUsage(T.DynamicDrawUsage);geo.setAttribute('position',attr);
  const rain=new T.LineSegments(geo,new T.LineBasicMaterial({color:0xbfd9f3,transparent:true,opacity:.42,depthWrite:false}));rain.frustumCulled=false;rain.visible=false;scene.add(rain);
  const drops=Array.from({length:max},()=>({x:(Math.random()-.5)*35,y:Math.random()*18,z:(Math.random()-.5)*35}));
- let mode='clear',lightning=0,delay=14,clock=0;
- function set(v){mode=['clear','rain','storm','auto'].includes(v)?v:'clear';rain.visible=mode==='rain'||mode==='storm';onMode(mode);return mode;}
+ let mode='snow',lightning=0,delay=14,clock=0;
+ function set(v){mode=['snow','clear','rain','storm','auto'].includes(v)?v:'snow';rain.visible=mode==='rain'||mode==='storm';onMode(mode);return mode;}
  function tick(dt,p,camera){
-  clock+=dt;const actual=mode==='auto'?['clear','rain','storm','clear'][Math.floor(clock/75)%4]:mode;
-  rain.visible=actual!=='clear';const n=quality()==='low'?100:quality()==='high'?max:210;
+  clock+=dt;const actual=mode==='auto'?['snow','clear','rain','storm'][Math.floor(clock/75)%4]:mode;
+  rain.visible=actual==='rain'||actual==='storm';const n=quality()==='low'?100:quality()==='high'?max:210;
   if(rain.visible){
    rain.position.set(p.x,p.y,p.z);for(let i=0;i<n;i++){const d=drops[i];d.y-=dt*(actual==='storm'?21:16);d.x-=dt*2;if(d.y<-1||d.x< -18){d.y=17+Math.random()*3;d.x=(Math.random()-.5)*35;d.z=(Math.random()-.5)*35;}const k=i*6;positions.set([d.x,d.y,d.z,d.x+.12,d.y+.65,d.z+.07],k);}
    attr.needsUpdate=true;geo.setDrawRange(0,n*2);
   }
   if(actual==='storm'){delay-=dt;if(delay<=0){lightning=.22;delay=12+Math.random()*14;}}else lightning=0;
-  lightning=Math.max(0,lightning-dt);return {rain:rain.visible,flash:lightning>.01?Math.sin(Math.PI*lightning/.22)*.22:0,actual};
+  lightning=Math.max(0,lightning-dt);return {rain:rain.visible,snow:actual==='snow',flash:lightning>.01?Math.sin(Math.PI*lightning/.22)*.22:0,actual};
  }
  return {set,tick,get mode(){return mode;},rain};
 }
