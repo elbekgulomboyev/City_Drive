@@ -25,6 +25,7 @@ html[data-cd-update-gate] #menu{visibility:hidden!important;pointer-events:none!
 #cd-update-title{font:800 clamp(19px,4.5vw,27px)/1.14 system-ui;margin:0}
 #cd-update-detail{font:500 clamp(13px,2.7vw,16px)/1.44 system-ui;color:#b7c8da;margin:0;max-width:380px}
 #cd-update-action{width:100%;border:0;border-radius:8px;background:#ffd040;color:#111820;font:800 16px system-ui;padding:13px 20px;min-height:44px;cursor:pointer;touch-action:manipulation}
+#cd-update-alternate{width:100%;border:1px solid #8ba2b85c;border-radius:8px;background:#1e3042;color:#e4edf6;font:700 14px system-ui;padding:10px 14px;min-height:42px;cursor:pointer;touch-action:manipulation}
 #cd-update-action:active{transform:scale(.985)}
 #cd-update-action:focus-visible{outline:3px solid white;outline-offset:3px}
 #cd-update-meter{width:100%;display:flex;align-items:center;gap:10px}
@@ -45,21 +46,23 @@ const CLIENT = String.raw`
   if (!sw || !local) { root.removeAttribute('data-cd-update-gate'); return; }
   let reg, expected = '', approved = false, busy = false, completed = false;
   let gateOpen = true, known = false, percent = 0, firstInstall = !sw.controller;
-  let current = sw.controller, watchTimer, restartTimer, lastError = false, cycle = 0;
+  let current = sw.controller, watchTimer, restartTimer, lastError = false, cycle = 0, bypassed = false;
   const seen = new WeakSet();
   const panel = document.createElement('section');
   panel.id = 'cd-update-status';
   panel.setAttribute('role', 'dialog');
   panel.setAttribute('aria-modal', 'true');
   panel.setAttribute('aria-labelledby', 'cd-update-title');
-  panel.innerHTML = '<div class="cd-update-card"><div class="cd-update-logo"><b>CITY</b> DRIVE</div><h1 id="cd-update-title"></h1><p id="cd-update-detail" role="status"></p><div id="cd-update-meter" hidden><progress max="100" value="0" aria-label="Yangilanish yuklanishi"></progress><strong>0%</strong></div><button type="button" id="cd-update-action" hidden></button></div>';
+  panel.innerHTML = '<div class="cd-update-card"><div class="cd-update-logo"><b>CITY</b> DRIVE</div><h1 id="cd-update-title"></h1><p id="cd-update-detail" role="status"></p><div id="cd-update-meter" hidden><progress max="100" value="0" aria-label="Yangilanish yuklanishi"></progress><strong>0%</strong></div><button type="button" id="cd-update-action" hidden></button><button type="button" id="cd-update-alternate" hidden></button></div>';
   document.body.append(panel);
   const title = panel.querySelector('h1'), detail = panel.querySelector('p');
   const meter = panel.querySelector('#cd-update-meter'), bar = meter.querySelector('progress');
-  const amount = meter.querySelector('strong'), button = panel.querySelector('button');
+  const amount = meter.querySelector('strong'), button = panel.querySelector('#cd-update-action'), alternate = panel.querySelector('#cd-update-alternate');
   const getAccepted = () => { try { return localStorage.getItem(ACCEPTED)||''; } catch (_) { return ''; } };
   function saveAccepted(version) { if (version) try { localStorage.setItem(ACCEPTED, version); } catch (_) {} }
   function draw(heading, description, action, handler, showProgress = false) {
+    if(bypassed)return;
+    alternate.hidden=true;alternate.onclick=null;
     gateOpen = true;
     root.setAttribute('data-cd-update-gate','');
     panel.hidden = false;
@@ -79,6 +82,13 @@ const CLIENT = String.raw`
     panel.hidden = true;
     root.removeAttribute('data-cd-update-gate');
   }
+  // A failed offline download must not prevent playing a complete older
+  // version, or the current online version on a first installation.
+  function continuePlaying() {
+    bypassed=true;cycle++;busy=false;approved=false;known=false;
+    clearTimeout(watchTimer);clearTimeout(restartTimer);
+    gateOpen=false;panel.hidden=true;root.removeAttribute('data-cd-update-gate');
+  }
   function checking() {
     draw('Yangilanish tekshirilmoqda', 'Iltimos, biroz kuting…');
   }
@@ -86,18 +96,30 @@ const CLIENT = String.raw`
     draw(firstInstall ? 'O‘yin fayllari yuklanmoqda' : 'Yangilanmoqda',
       'Yuklash tugaguncha ilovani yopmang.', null, null, true);
   }
-  function failure() {
-    if (completed || lastError) return;
+  function failure(info) {
+    if (completed || bypassed || (lastError&&!info?.reason)) return;
     lastError = true; busy = false; approved = false;
     clearTimeout(watchTimer);clearTimeout(restartTimer);
     if (!gateOpen && document.body.classList.contains('play')) return;
     if (!known && sw.controller && !firstInstall) { release(); return; }
-    draw('Yangilanish tugamadi',
-      'Internet aloqasini tekshirib, qayta urinib ko‘ring. Oldingi versiya saqlangan.',
+    const hasOld=Boolean(sw.controller);
+    const reasons={
+      storage:'Qurilmada oflayn fayllar uchun joy yetarli emas yoki brauzer saqlashni cheklagan.',
+      integrity:'Serverdagi fayl versiyasi tekshiruvdan o‘tmadi.',
+      timeout:'Fayl yuklanishi belgilangan vaqtda tugamadi.',
+      network:'Fayllardan biri to‘liq yuklanmadi.',
+      activation:'Yangilangan o‘yin bilan ulanishga vaqt yetmadi.'
+    };
+    let why=reasons[info?.reason]||'Yangilanish fayllari to‘liq tayyorlanmadi.';
+    if(info?.file)why+=' Fayl: '+String(info.file).split('/').pop().slice(0,70)+'.';
+    draw('Yangilanish tugamadi',why+' Yuklangan fayllar imkon qadar saqlanadi. Qayta urinib ko‘ring.',
       'Qayta urinish', () => startCheck(true));
+    alternate.hidden=false;
+    alternate.textContent=hasOld?'Oldingi versiyada o‘ynash':'Internet orqali o‘ynash';
+    alternate.onclick=continuePlaying;
   }
   function finish(version) {
-    if(completed) return;
+    if(completed||bypassed) return;
     completed=true;known=true;busy=false;percent=100;approved=false;
     clearTimeout(watchTimer);clearTimeout(restartTimer);
     saveAccepted(version);
@@ -111,16 +133,16 @@ const CLIENT = String.raw`
       const channel = new MessageChannel();
       let done = false;
       const end = v => { if(done)return; done=true; clearTimeout(timer);channel.port1.close();resolve(v); };
-      const timer = setTimeout(() => end(null),1800);
+      const timer = setTimeout(() => end(null),10000);
       channel.port1.onmessage = e => end(e.data?.type==='CD_VERSION' && e.data.ready ? e.data.version : null);
       try { worker.postMessage({type:'CD_GET_VERSION'},[channel.port2]); } catch (_) { end(null); }
     });
   }
   function scheduleWatch() {
     clearTimeout(watchTimer);
-    if (!busy || completed) return;
+    if (!busy || completed || bypassed) return;
     watchTimer=setTimeout(async()=>{
-      if (completed||!busy) return;
+      if (completed||!busy||bypassed) return;
       if (reg?.waiting) { activate(); return; }
       if (reg?.installing) { scheduleWatch(); return; }
       // A deploy edge can still serve the previous worker briefly.
@@ -128,19 +150,19 @@ const CLIENT = String.raw`
       if (reg?.waiting) { activate(); return; }
       if (reg?.installing) { watch(reg.installing); scheduleWatch(); return; }
       failure();
-    },10000);
+    },20000);
   }
   function activate() {
-    if(!approved || !reg?.waiting || completed) return;
+    if(!approved || !reg?.waiting || completed || bypassed) return;
     busy=true;percent=Math.max(percent,99);progress();
     try { reg.waiting.postMessage({type:'CD_ACTIVATE'}); }
     catch (_) { failure(); return; }
     clearTimeout(watchTimer);
     clearTimeout(restartTimer);
-    restartTimer=setTimeout(()=>{ if(!completed) failure(); },30000);
+    restartTimer=setTimeout(async()=>{ if(completed||bypassed)return;const v=await tellVersion(sw.controller);if(v&&v!==local&&(!expected||expected===v))finish(v);else failure({reason:"activation"}); },90000);
   }
   async function beginUpdate() {
-    if(completed||busy)return;
+    if(completed||busy||bypassed)return;
     approved=true;busy=true;lastError=false;progress();
     if(reg?.waiting) {activate();return;}
     if(reg?.installing) {watch(reg.installing);scheduleWatch();return;}
@@ -157,7 +179,7 @@ const CLIENT = String.raw`
     else scheduleWatch();
   }
   function offer() {
-    if(completed||busy)return;
+    if(completed||busy||bypassed)return;
     known=true;lastError=false;
     draw('Yangi versiya mavjud', 'O‘yinga kirishdan oldin yangilang.', 'Yangilash',beginUpdate);
   }
@@ -165,7 +187,7 @@ const CLIENT = String.raw`
     if(!worker||seen.has(worker))return;
     seen.add(worker);
     const update=()=>{
-      if(completed)return;
+      if(completed||bypassed)return;
       if(worker.state==='installed') {
         if(!firstInstall) {
           known=true;
@@ -180,6 +202,7 @@ const CLIENT = String.raw`
     worker.addEventListener('statechange',update);update();
   }
   function handleWorker() {
+    if(bypassed)return false;
     if(reg?.installing)watch(reg.installing);
     if(!firstInstall&&(reg?.waiting||reg?.installing)){
       known=true;
@@ -191,17 +214,20 @@ const CLIENT = String.raw`
   }
   sw.addEventListener('message',event=>{
     const d=event.data||{};
+    if(bypassed)return;
+    if(d.version&&expected&&d.version!==expected&&d.version!==local)return;
     if(d.type==='CD_PROGRESS'&&!completed){
       if(!firstInstall&&!reg?.installing&&!reg?.waiting&&!known)return;
       percent=Math.max(percent,Math.max(0,Math.min(100,d.percent|0)));
       if(approved||firstInstall)progress();
-    }else if(d.type==='CD_ERROR'&&(approved||firstInstall))failure();
+    }else if(d.type==='CD_ERROR'&&(approved||firstInstall||lastError))failure(d);
   });
   sw.addEventListener('controllerchange',async()=>{
     const before=current;current=sw.controller;
-    if(!current||completed)return;
-    const newVersion=await tellVersion(current);
-    if(!newVersion){failure();return;}
+    if(!current||completed||bypassed)return;
+    let newVersion=await tellVersion(current);
+    if(!newVersion&&!bypassed)newVersion=await tellVersion(current);
+    if(!newVersion){failure({reason:"activation"});return;}
     if(before||newVersion!==local||approved) {
       // Another tab may have activated the release. Still ask before
       // entering, unless the user already accepted it in this browser.
@@ -215,9 +241,8 @@ const CLIENT = String.raw`
     saveAccepted(newVersion);known=false;release();
   });
   async function serverVersion() {
-    if(!navigator.onLine)return null;
     const controller=new AbortController();
-    const deadline=setTimeout(()=>controller.abort(),6500);
+    const deadline=setTimeout(()=>controller.abort(),15000);
     try{
       const response=await fetch('/city-drive-release.json?t='+Date.now(),{
         cache:'no-store',credentials:'same-origin',signal:controller.signal
@@ -228,7 +253,7 @@ const CLIENT = String.raw`
     }catch(_){return null;}finally{clearTimeout(deadline);}
   }
   async function startCheck(retry=false){
-    if(completed)return;
+    if(completed||bypassed)return;
     const id=++cycle;
     lastError=false;busy=false;approved=false;percent=0;
     clearTimeout(watchTimer);clearTimeout(restartTimer);
@@ -236,12 +261,12 @@ const CLIENT = String.raw`
     // The version endpoint is never served from the offline cache.
     const latestPromise=serverVersion();
     try{
-      if(!reg)reg=await sw.getRegistration('/')||await sw.register('/city-drive-sw.js',{scope:'/',updateViaCache:'none'});
+      if(!reg||retry)reg=await sw.getRegistration('/')||await sw.register('/city-drive-sw.js',{scope:'/',updateViaCache:'none'});
       if(id!==cycle||completed)return;
       if(!reg.__cdWatching){
         reg.__cdWatching=true;
         reg.addEventListener('updatefound',()=>{
-          if(completed)return;
+          if(completed||bypassed)return;
           if(firstInstall){watch(reg.installing);if(!lastError)progress();}
           else handleWorker();
         });
@@ -254,9 +279,8 @@ const CLIENT = String.raw`
         // the user stuck waiting for an installation that already finished.
         if(reg.active&&!reg.installing){
           const activeVersion=await tellVersion(reg.active);
-          if(activeVersion){finish(activeVersion);return;}
+          if(activeVersion&&(!latest||activeVersion===latest)){finish(activeVersion);return;}
         }
-        if(!navigator.onLine){failure();return;}
         busy=true;progress();watch(reg.installing);
         if(!reg.installing&&!reg.active)try{await reg.update();watch(reg.installing);if(!reg.installing&&!reg.active)failure();}catch(_){failure();}
         return;
@@ -285,10 +309,10 @@ const CLIENT = String.raw`
   }
   const atMenu=()=>!document.body.classList.contains('play');
   window.addEventListener('online',()=>{
-    if(!completed&&!busy&&(gateOpen||atMenu()))startCheck();
+    if(!bypassed&&!completed&&!busy&&(gateOpen||atMenu()))startCheck();
   });
   document.addEventListener('visibilitychange',()=>{
-    if(document.hidden||completed||busy||!atMenu()||!navigator.onLine)return;
+    if(bypassed||document.hidden||completed||busy||!atMenu()||!navigator.onLine)return;
     if(!known)startCheck();
   });
   document.addEventListener('pointerdown',()=>{
@@ -306,9 +330,25 @@ const entries = new Map(FILES.map(f => [f.url, f]));
 const key = url => new URL(url, self.location.origin).href;
 const digest = async bytes => Array.from(new Uint8Array(await crypto.subtle.digest('SHA-256', bytes)), n => n.toString(16).padStart(2,'0')).join('');
 async function tell(type, fields = {}) {
-  for (const client of await self.clients.matchAll({type:'window', includeUncontrolled:true})) {
-    client.postMessage({type, ...fields});
-  }
+  // A closed or sleeping WebView must never cause the whole install to fail.
+  try {
+    for (const client of await self.clients.matchAll({type:'window', includeUncontrolled:true})) {
+      try {client.postMessage({type,version:VERSION,...fields});} catch (_) {}
+    }
+  } catch (_) {}
+}
+function issue(reason,file,cause) {
+  const e=new Error(reason+': '+(file||'')+' '+String(cause||''));e.reason=reason;e.file=file;return e;
+}
+function kind(error) {
+  if(error?.reason)return error.reason;
+  const msg=String(error?.name||'')+' '+String(error?.message||'');
+  return /quota|storage|disk|cache|securityerror/i.test(msg)?'storage':'network';
+}
+async function validResponse(response,f) {
+  if(!response?.ok)return false;
+  const bytes=await response.clone().arrayBuffer();
+  return bytes.byteLength===f.bytes&&await digest(bytes)===f.sha;
 }
 async function metadata(cache) {
   try {
@@ -318,22 +358,23 @@ async function metadata(cache) {
 }
 async function verifiedFetch(f) {
   let error;
-  // During an automatic deploy, a CDN edge may briefly return an older file.
-  // A version-specific query forces a fresh cache key. Never accept content
-  // belonging to another release, even when the network is unreliable.
-  for(let attempt=0;attempt<4;attempt++){
+  // Keep a finite per-file deadline and retry transient CDN/network failures.
+  // The original bytes must still match both the manifest length and SHA-256.
+  for(let attempt=0;attempt<5;attempt++){
+    const controller=new AbortController();
+    const timer=setTimeout(()=>controller.abort(),60000);
     try{
       const url=new URL(key(f.url));
-      if(attempt)url.searchParams.set('cdv',f.sha.slice(0,24)+(attempt>1?'-'+attempt:''));
-      const response=await fetch(url.href,{cache:'no-store',credentials:'same-origin'});
-      if(!response.ok||response.redirected||response.type==='opaque')throw new Error('Download: '+f.url+' ('+response.status+')');
-      const bytes=await response.clone().arrayBuffer();
-      if(bytes.byteLength!==f.bytes||await digest(bytes)!==f.sha)throw new Error('SHA-256: '+f.url);
-      return response;
+      if(attempt)url.searchParams.set('cdv',f.sha.slice(0,24)+'-'+attempt);
+      const response=await fetch(url.href,{cache:'no-store',credentials:'same-origin',signal:controller.signal});
+      if(!response.ok||response.type==='opaque'||(response.url&&new URL(response.url).origin!==self.location.origin))
+        throw issue('network',f.url,'HTTP '+response.status);
+      if(!await validResponse(response,f))throw issue('integrity',f.url);
+      clearTimeout(timer);return response;
     }catch(e){
-      error=e;
-      if(attempt<3)await new Promise(resolve=>setTimeout(resolve,400*(2**attempt)));
-    }
+      error=e?.reason?e:issue(controller.signal.aborted?'timeout':'network',f.url,e);
+    }finally{clearTimeout(timer);}
+    if(attempt<4)await new Promise(resolve=>setTimeout(resolve,Math.min(6000,750*(2**attempt))));
   }
   console.warn('CITY DRIVE update verification failed:',String(error));
   throw error;
@@ -344,13 +385,16 @@ self.addEventListener('install', event => event.waitUntil((async () => {
     const present = await Promise.all(FILES.map(f => cache.match(key(f.url))));
     if (present.every(Boolean)) return;
   }
-  await caches.delete(CACHE);
-  cache = await caches.open(CACHE);
+  // Do not wipe the staging cache on retry. Each entry is checked again
+  // against the manifest before it can be reused. The ready marker is
+  // written only when every required file is verified.
+  await cache.delete(key(META));
   const previous = [];
   for (const name of await caches.keys()) {
     if (!name.startsWith(PREFIX) || name === CACHE) continue;
     const old = await caches.open(name), meta = await metadata(old);
     if (meta?.files) previous.push({cache:old, files:meta.files, createdAt:meta.createdAt});
+    else await caches.delete(name); // abandoned, incomplete older releases
   }
   previous.sort((a,b) => b.createdAt-a.createdAt);
   const total = FILES.reduce((n,f) => n+f.bytes, 0);
@@ -364,7 +408,11 @@ self.addEventListener('install', event => event.waitUntil((async () => {
     while (!error && pos < FILES.length) {
       const f = FILES[pos++];
       try {
-        let response;
+        let response=await cache.match(key(f.url));
+        if(response){
+          if(await validResponse(response,f)){await progress(f.bytes);continue;}
+          await cache.delete(key(f.url));response=null;
+        }
         for (const prev of previous) {
           if (prev.files[f.url] === f.sha) {
             response = await prev.cache.match(key(f.url));
@@ -375,12 +423,13 @@ self.addEventListener('install', event => event.waitUntil((async () => {
         if (!response) response = await verifiedFetch(f);
         await cache.put(key(f.url), response);
         await progress(f.bytes);
-      } catch (e) { error = e; }
+      } catch (e) { error = e?.reason?e:issue(kind(e),f.url,e); }
     }
   }
   try {
     await progress(0);
-    await Promise.all(Array.from({length:4}, download));
+    const slow=/^(2g|slow-2g|3g)$/.test(self.navigator.connection?.effectiveType||'');
+    await Promise.all(Array.from({length:slow?2:3}, download));
     if (error) throw error;
     await cache.put(key(META), new Response(JSON.stringify({
       version:VERSION, createdAt:Date.now(), files:Object.fromEntries(FILES.map(f => [f.url,f.sha]))
@@ -388,15 +437,21 @@ self.addEventListener('install', event => event.waitUntil((async () => {
     // Do not call skipWaiting here. First install activates normally;
     // later installations wait for the user to press Yangilash.
   } catch (e) {
-    await caches.delete(CACHE);
-    await tell('CD_ERROR');
+    // Preserve verified downloads for a later attempt and keep the previous
+    // completed build untouched. Never mark an incomplete release ready.
+    try {await cache.delete(key(META));} catch (_) {}
+    await tell('CD_ERROR',{reason:kind(e),file:e?.file||''});
     throw e;
   }
-})()));
+})().catch(async e=>{
+  await tell('CD_ERROR',{reason:kind(e),file:e?.file||''});
+  throw e;
+})));
 self.addEventListener('message', event => {
   if(event.data?.type==='CD_GET_VERSION'&&event.ports?.[0]){
     event.waitUntil((async()=>{
-      const ready=Boolean(await metadata(await caches.open(CACHE)));
+      let ready=false;
+      try {ready=Boolean(await metadata(await caches.open(CACHE)));} catch (_) {}
       event.ports[0].postMessage({type:'CD_VERSION',version:VERSION,ready});
     })());
     return;
